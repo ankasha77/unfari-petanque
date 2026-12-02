@@ -60,7 +60,10 @@ klaim link publik sudah update sebelum langkah publish ini selesai.
 
 ## Edit data internal
 
-Edit `data.json` saja: tambah anggota ke `anggota`, isi `nama`
-pengurus, isi `jadwal_internal`, isi `kas.nominal_per_bulan`,
+Edit `data.json` saja: ubah `jumlah_anggota` kalau jumlah anggota berubah,
+isi `nama` pengurus, isi `jadwal_internal`, isi `kas.nominal_per_bulan`,
 `kas.bendahara`, dan pasang QRIS statis bendahara di halaman Kas.
+Nama anggota TIDAK disimpan di `data.json` lagi sejak v2 (2026-12-02):
+nama anggota hanya ada di database Supabase dan terlihat setelah login;
+menambah anggota baru berarti membuat profilnya di Supabase, bukan di file ini.
 Jangan pernah menulis password m-banking, PIN, atau OTP di file apa pun.
