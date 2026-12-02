@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UNFARI Petanque</title>
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="Lingkaran Petanque UNFARI: info pertandingan, jadwal latihan, anggota, pengurus, dan kas.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--green:#14532d;--green2:#16a34a;--bg:#e9e9e7;--card:#fff;--ink:#171717;--muted:#737373;--amber:#b45309;--amberbg:#fef3c7;--line:#e5e5e5;--dark:#1c1c1c;--shadow:0 10px 30px rgba(0,0,0,.08);--soft:#f5f5f4;--greenbg:#f0fdf4;--greenline:#bbf7d0}
 [data-theme="dark"]{--bg:#121212;--card:#1e1e1e;--ink:#f5f5f5;--muted:#a3a3a3;--line:#2e2e2e;--soft:#262626;--greenbg:#14291c;--greenline:#2c5a3d;--shadow:0 10px 30px rgba(0,0,0,.35);--amberbg:#3a2a0a;--amber:#fbbf24}
-*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.5px);background-size:24px 24px}
 .layout{display:flex;min-height:100vh}
 .sidebar{width:230px;flex:none;background:#fff;border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
 .logo{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:0 6px 18px}
@@ -23,14 +27,31 @@ header h1{margin:0;font-size:26px;letter-spacing:-.4px} header p{margin:6px 0 0;
 .avatar{width:42px;height:42px;flex:none;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
 nav#tabs{display:flex;gap:8px;padding:0 0 12px;flex-wrap:wrap} nav#tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 6px;font-weight:700;cursor:pointer;min-width:80px;box-shadow:0 2px 8px rgba(0,0,0,.04)} nav#tabs button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
 main{padding:0} .card{background:var(--card);border:1px solid #eee;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
-.card.dark{background:var(--dark);color:#fff;border-color:var(--dark)} .card.dark .muted{color:#d4d4d4}
+.card.dark{background:linear-gradient(135deg,#1c1c1c 0%,#14532d 135%);color:#fff;border-color:var(--dark)} .card.dark .muted{color:#d4d4d4}
 .card.dark h3{color:#fff}
 h2{margin:0 0 8px;font-size:18px} h3{margin:14px 0 6px;font-size:15px} p,li{font-size:14px;line-height:1.55} .muted{color:var(--muted);font-size:13px}
 .pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
 .pill.info{background:var(--amberbg);color:var(--amber)} .pill.done{background:#e5e7eb;color:#374151} .pill.plan{background:#dbeafe;color:#1d4ed8} .pill.upd{background:#dcfce7;color:#166534}
 .stat{display:flex;gap:10px} .stat div{flex:1;background:#f5f5f4;border:0;border-radius:14px;padding:14px 8px;text-align:center;color:var(--ink)} .stat b{font-size:24px;display:block;letter-spacing:-.5px} .stat .muted{color:#737373}
 a{color:#166534} .empty{background:#fafafa;border:1px dashed var(--line);border-radius:14px;padding:12px}
-footer{padding:6px 6px 10px;color:var(--muted);font-size:12px;line-height:1.5}
+/* Efek: naik saat tampil, angkat saat disentuh, panel menu */
+@keyframes naik{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stat div{animation:naik .5s ease both}
+.stat div:nth-child(2){animation-delay:.08s}
+.stat div:nth-child(3){animation-delay:.16s}
+.btn{transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+.btn:active{transform:scale(.97)}
+.event,.row-item{transition:transform .2s ease,box-shadow .2s ease}
+.event:hover,.row-item:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.10)}
+.progress span{transition:width .5s ease}
+.chip{transition:transform .12s ease,background .2s ease}
+.chip:active{transform:scale(.96)}
+.menu-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px;margin:0 4px 14px auto;max-width:300px;animation:fade .2s ease}
+.menu-panel p{margin:4px 8px 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.menu-panel button{display:flex;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:11px 12px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.menu-panel button:hover{background:var(--soft)}
+.menu-panel button span{margin-left:auto;color:var(--muted);font-weight:400}
+[data-theme="dark"] body{background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px)}
 .hidden{display:none} input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:#fff}
 .btn{border:1px solid var(--line);background:#f0fdf4;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;margin-top:8px}
 .biaya{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
@@ -42,7 +63,11 @@ footer{padding:6px 6px 10px;color:var(--muted);font-size:12px;line-height:1.5}
 @media(max-width:820px){
   .sidebar{display:none}
   .shell{padding:16px 12px 26px}
+  header{flex-direction:column;align-items:stretch}
   header h1{font-size:23px}
+  header>div:first-child{min-width:0}
+  .badge{max-width:100%;line-height:1.45}
+  nav#tabs button{flex:1 1 26%;min-width:0;padding:9px 4px;font-size:13px}
 }
 @media(min-width:821px){
   nav#tabs{display:none}
@@ -55,7 +80,7 @@ button:hover{filter:brightness(.97)}
 nav#tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:8px}
 main section{animation:fade .25s ease}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){main section{animation:none}}
+@media(prefers-reduced-motion:reduce){main section,.stat div,.menu-panel{animation:none}.btn,.event,.row-item,.progress span,.chip{transition:none}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
 .chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
@@ -104,8 +129,16 @@ main section{animation:fade .25s ease}
   <p id="tagline"></p>
   <span class="badge" id="statusResmi"></span>
   </div>
-  <div style="display:flex;gap:8px;align-items:center;flex:none"><span id="sapaNama" class="muted"></span><button class="btn theme-btn" id="masukBtn" type="button">Masuk anggota</button><button class="btn theme-btn" id="temaBtn" type="button">Mode gelap</button><div class="avatar" aria-hidden="true">U</div></div>
+  <div style="display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end"><span id="sapaNama" class="muted"></span><button class="btn theme-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel">☰ Menu</button><button class="btn theme-btn" id="masukBtn" type="button">Masuk anggota</button><button class="btn theme-btn" id="temaBtn" type="button">Mode gelap</button><div class="avatar" aria-hidden="true">U</div></div>
 </header>
+<div class="menu-panel hidden" id="menuPanel">
+  <p>Menu</p>
+  <button type="button" data-goto="beranda">Beranda<span>›</span></button>
+  <button type="button" data-goto="jadwal">Jadwal<span>›</span></button>
+  <button type="button" data-goto="anggota">Anggota<span>›</span></button>
+  <button type="button" data-goto="pengurus">Pengurus<span>›</span></button>
+  <button type="button" data-goto="kas">Kas<span>›</span></button>
+</div>
 <nav id="tabs" aria-label="Bagian aplikasi">
   <button data-tab="beranda" class="on">Beranda</button>
   <button data-tab="jadwal">Jadwal</button>
@@ -199,7 +232,6 @@ main section{animation:fade .25s ease}
     </div>
   </section>
 </main>
-<footer>UNFARI Petanque — bukan UKM resmi. Data internal dibaca dari <code>data.json</code>. Info pertandingan dibaca dari <code>jadwal-eksternal.json</code>, perkiraan biaya dari <code>biaya-per-event.json</code> dan kisaran rute dari <code>rute-biaya.json</code> — file-file yang diperbarui oleh pengecekan harian. Edit perkiraan di aplikasi hanya tersimpan di perangkat ini, belum tersinkron ke anggota lain. Kehadiran yang ditandai setelah masuk sebagai anggota tersimpan bersama di database dan terlihat semua anggota yang login. Kalau file data tidak bisa dibaca (misalnya dibuka langsung sebagai file), aplikasi memakai salinan cadangan yang menempel di halaman ini.</footer>
 </div>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
@@ -344,7 +376,7 @@ document.getElementById("jadwalEksternal").addEventListener("click",ev=>{
 });
 document.getElementById("jadwalEksternal").addEventListener("input",ev=>{if(ev.target.classList.contains("biaya-input")){const panel=ev.target.closest(".biaya"); if(panel) calcBiaya(panel.id.replace("biaya-",""));}});
 document.getElementById("jadwalEksternal").addEventListener("change",ev=>{if(ev.target.name&&ev.target.name.startsWith("moda-")) calcBiaya(ev.target.name.replace("moda-","")); if(ev.target.classList.contains("biaya-input")){const panel=ev.target.closest(".biaya"); if(panel) calcBiaya(panel.id.replace("biaya-",""));}});
-function switchTab(tab){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab)); document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!=="tab-"+tab))}
+function switchTab(tab){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab)); document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!=="tab-"+tab)); const mp=document.getElementById("menuPanel"), mb=document.getElementById("menuBtn"); if(mp) mp.classList.add("hidden"); if(mb) mb.setAttribute("aria-expanded","false")}
 document.querySelectorAll(".sidebar, nav#tabs").forEach(n=>n.addEventListener("click",ev=>{const b=ev.target.closest("button[data-tab]"); if(!b) return; switchTab(b.dataset.tab)}));
 document.getElementById("cariEvent").addEventListener("input",ev=>renderEvents(ev.target.value));
 document.getElementById("filterChips").addEventListener("click",ev=>{const c=ev.target.closest("[data-filter]"); if(!c) return; FILTER=c.dataset.filter; document.querySelectorAll("#filterChips .chip").forEach(x=>x.classList.toggle("on",x===c)); renderEvents(document.getElementById("cariEvent").value)});
@@ -356,6 +388,8 @@ document.getElementById("masukBtn").addEventListener("click",async ()=>{if(SESI)
 document.getElementById("loginForm").addEventListener("submit",async ev=>{ev.preventDefault(); const nama=document.getElementById("loginNama").value.trim(); const pin=document.getElementById("loginPin").value.trim(); const err=document.getElementById("loginError"); err.textContent=""; if(!nama||!pin){err.textContent="Isi nama dan PIN."; return;} try{const token=await rpc("masuk_pin",{p_nama:nama,p_pin:pin}); if(!token){err.textContent="Nama atau PIN salah. Coba lagi."; return;} const rows=await rpcSaya(token); if(!rows||!rows.length){err.textContent="Sesi tidak bisa dibaca. Coba lagi."; return;} SESI={token,nama:rows[0].nama,jabatan:rows[0].jabatan,peran:rows[0].peran}; try{localStorage.setItem("petanque-sesi",token)}catch(e){} document.getElementById("loginPanel").classList.add("hidden"); document.getElementById("loginPin").value=""; perbaruiTombolMasuk(); render(); toast("Selamat datang, "+SESI.nama+".");}catch(e){err.textContent="Tidak bisa terhubung ke database. Periksa koneksi, lalu coba lagi.";}});
 document.getElementById("temaBtn").addEventListener("click",()=>terapkanTema(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.goto)));
+(function(){const mb=document.getElementById("menuBtn"), mp=document.getElementById("menuPanel"); if(!mb||!mp) return; function tutup(){mp.classList.add("hidden"); mb.setAttribute("aria-expanded","false")} mb.addEventListener("click",ev=>{ev.stopPropagation(); const buka=mp.classList.contains("hidden"); mp.classList.toggle("hidden"); mb.setAttribute("aria-expanded",String(buka))}); mp.addEventListener("click",ev=>{if(ev.target.closest("[data-goto]")) tutup()}); document.addEventListener("click",ev=>{if(!mp.classList.contains("hidden")&&!ev.target.closest("#menuPanel")&&!ev.target.closest("#menuBtn")) tutup()}); document.addEventListener("keydown",ev=>{if(ev.key==="Escape") tutup()});})();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});}
 (async()=>{const d=await loadJSON("data.json"); if(d) DATA=d; const j=await loadJSON("jadwal-eksternal.json"); if(j){META=j; EVENTS=j.event||[]} const b=await loadJSON("biaya-per-event.json"); if(b){BIAYA_META=b; (b.perkiraan||[]).forEach(p=>BIAYA[p.event_id]=p)} const r=await loadJSON("rute-biaya.json"); if(r) BIAYA_META.rute=r; await pulihkanSesi(); render()})();
 </script>
 </body>
