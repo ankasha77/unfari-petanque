@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNFARI Petanque</title>
+<style>
+:root{--green:#14532d;--green2:#16a34a;--bg:#e9e9e7;--card:#fff;--ink:#171717;--muted:#737373;--amber:#b45309;--amberbg:#fef3c7;--line:#e5e5e5;--dark:#1c1c1c;--shadow:0 10px 30px rgba(0,0,0,.08);--soft:#f5f5f4;--greenbg:#f0fdf4;--greenline:#bbf7d0}
+[data-theme="dark"]{--bg:#121212;--card:#1e1e1e;--ink:#f5f5f5;--muted:#a3a3a3;--line:#2e2e2e;--soft:#262626;--greenbg:#14291c;--greenline:#2c5a3d;--shadow:0 10px 30px rgba(0,0,0,.35);--amberbg:#3a2a0a;--amber:#fbbf24}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:230px;flex:none;background:#fff;border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:0 6px 18px}
+.logo span{color:var(--green2)}
+.side-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 6px 6px;font-weight:700}
+.sidebar button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:11px 12px;font-weight:600;font-size:14px;cursor:pointer;color:#404040}
+.sidebar button.on{background:var(--dark);color:#fff}
+.sidebar .side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 6px;line-height:1.5}
+.shell{flex:1;min-width:0;max-width:1060px;margin:0 auto;padding:22px 22px 30px;width:100%}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:6px 4px 16px}
+header h1{margin:0;font-size:26px;letter-spacing:-.4px} header p{margin:6px 0 0;color:var(--muted)}
+.badge{display:inline-block;background:var(--dark);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;margin-top:10px}
+.avatar{width:42px;height:42px;flex:none;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+nav#tabs{display:flex;gap:8px;padding:0 0 12px;flex-wrap:wrap} nav#tabs button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 6px;font-weight:700;cursor:pointer;min-width:80px;box-shadow:0 2px 8px rgba(0,0,0,.04)} nav#tabs button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+main{padding:0} .card{background:var(--card);border:1px solid #eee;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card.dark{background:var(--dark);color:#fff;border-color:var(--dark)} .card.dark .muted{color:#d4d4d4}
+.card.dark h3{color:#fff}
+h2{margin:0 0 8px;font-size:18px} h3{margin:14px 0 6px;font-size:15px} p,li{font-size:14px;line-height:1.55} .muted{color:var(--muted);font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+.pill.info{background:var(--amberbg);color:var(--amber)} .pill.done{background:#e5e7eb;color:#374151} .pill.plan{background:#dbeafe;color:#1d4ed8} .pill.upd{background:#dcfce7;color:#166534}
+.stat{display:flex;gap:10px} .stat div{flex:1;background:#f5f5f4;border:0;border-radius:14px;padding:14px 8px;text-align:center;color:var(--ink)} .stat b{font-size:24px;display:block;letter-spacing:-.5px} .stat .muted{color:#737373}
+a{color:#166534} .empty{background:#fafafa;border:1px dashed var(--line);border-radius:14px;padding:12px}
+footer{padding:6px 6px 10px;color:var(--muted);font-size:12px;line-height:1.5}
+.hidden{display:none} input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:#fff}
+.btn{border:1px solid var(--line);background:#f0fdf4;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;margin-top:8px}
+.biaya{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.biaya label{font-size:13px;font-weight:700} .biaya .muted{font-size:12px}
+.row2{display:flex;gap:8px} .row2>*{flex:1;min-width:0}
+.total{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px;margin-top:8px}
+.moda{display:block;font-weight:400;font-size:14px;margin:4px 0}
+.event-card{margin:10px 0}
+@media(max-width:820px){
+  .sidebar{display:none}
+  .shell{padding:16px 12px 26px}
+  header h1{font-size:23px}
+}
+@media(min-width:821px){
+  nav#tabs{display:none}
+}
+button{font-family:inherit}
+button:hover{filter:brightness(.97)}
+:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+.sidebar button:hover{background:var(--soft)}
+.sidebar button.on:hover{background:var(--dark)}
+nav#tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:8px}
+main section{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){main section{animation:none}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.event{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.event h3{margin-top:0}
+.event .btn{margin-right:6px}
+.row-item{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.row-item .btn{flex:none;margin-top:0}
+.progress{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0 4px;max-width:260px}
+.progress span{display:block;height:100%;background:var(--green2)}
+.theme-btn{margin-top:0;padding:8px 12px;font-size:13px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.quick .btn{margin-top:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:11px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:50;box-shadow:var(--shadow)}
+[data-theme="dark"] .sidebar{background:var(--card);border-color:var(--line)}
+[data-theme="dark"] .sidebar button{color:#d4d4d4}
+[data-theme="dark"] .sidebar button:hover{background:var(--soft)}
+[data-theme="dark"] .sidebar button.on{color:#fff}
+[data-theme="dark"] nav#tabs button{background:var(--card);color:var(--ink)}
+[data-theme="dark"] nav#tabs button.on{color:#fff}
+[data-theme="dark"] input,[data-theme="dark"] select{background:var(--soft);color:var(--ink);border-color:var(--line)}
+[data-theme="dark"] .empty{background:var(--soft);border-color:var(--line)}
+[data-theme="dark"] .total{background:var(--greenbg);border-color:var(--greenline)}
+[data-theme="dark"] .btn{background:var(--greenbg);color:var(--ink)}
+[data-theme="dark"] .card.dark .stat div{background:#262626;color:#fff}
+[data-theme="dark"] .card.dark .stat .muted{color:#a3a3a3}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" aria-label="Navigasi aplikasi">
+  <p class="logo">UNFARI <span>Petanque</span></p>
+  <p class="side-label">Menu</p>
+  <button data-tab="beranda" class="on">Beranda</button>
+  <button data-tab="jadwal">Jadwal</button>
+  <button data-tab="anggota">Anggota</button>
+  <button data-tab="pengurus">Pengurus</button>
+  <button data-tab="kas">Kas</button>
+  <p class="side-label">Info</p>
+  <p class="side-foot">Bukan UKM resmi. Lingkaran mahasiswa yang diorganisir sendiri supaya kampus rame.</p>
+</aside>
+<div class="shell">
+<header>
+  <div>
+  <h1 id="nama">UNFARI Petanque</h1>
+  <p id="tagline"></p>
+  <span class="badge" id="statusResmi"></span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex:none"><button class="btn theme-btn" id="temaBtn" type="button">Mode gelap</button><div class="avatar" aria-hidden="true">U</div></div>
+</header>
+<nav id="tabs" aria-label="Bagian aplikasi">
+  <button data-tab="beranda" class="on">Beranda</button>
+  <button data-tab="jadwal">Jadwal</button>
+  <button data-tab="anggota">Anggota</button>
+  <button data-tab="pengurus">Pengurus</button>
+  <button data-tab="kas">Kas</button>
+</nav>
+<main>
+  <section id="tab-beranda">
+    <div class="card dark">
+      <h2 style="margin-bottom:12px">Gambaran umum</h2>
+      <div class="stat">
+        <div><b id="jmlAnggota">—</b><span class="muted">Anggota</span></div>
+        <div><b id="jmlEvent">—</b><span class="muted">Info pertandingan</span></div>
+        <div><b id="saldoKas">—</b><span class="muted">Saldo kas</span></div>
+      </div>
+      <h3>Jadwal main terdekat (internal)</h3>
+      <div id="jadwalTerdekat"></div>
+      <h3>Kabar kampus</h3>
+      <div id="prestasi"></div>
+    </div>
+    <div class="card">
+      <h2>Cara kerja jadwal pertandingan</h2>
+      <p>Info pertandingan di Indonesia masuk otomatis dari pengecekan harian, tanpa persetujuan pengurus. Setiap entri berlabel <b>Info awal — bisa berubah</b>, lengkap dengan sumber dan tanggal ditemukan. Kalau tanggal atau lokasinya berubah, entri itu ditandai <b>Diupdate</b>, tidak dihapus diam-diam. Tujuannya supaya kalian bisa prepare latihan lebih awal.</p>
+      <p>Setiap info pertandingan juga sudah punya <b>draf perkiraan biaya tandang</b> dari Bandung: klik event di tab Jadwal, perkiraannya langsung tampil. Kisaran transport dan hotel dicari saat pengecekan harian, sisanya diisi tim sendiri. Semua angka adalah perkiraan, bukan harga pasti.</p>
+      <p class="muted" id="updateInfo"></p>
+      <div class="quick"><button class="btn" type="button" data-goto="jadwal">Lihat jadwal</button><button class="btn" type="button" data-goto="kas">Lihat kas</button><button class="btn" type="button" data-goto="anggota">Lihat anggota</button></div>
+    </div>
+  </section>
+
+  <section id="tab-jadwal" class="hidden">
+    <div class="card">
+      <h2>Jadwal latihan internal</h2>
+      <p class="muted">Sudah diputuskan pengurus. Terpisah dari info awal eksternal di bawah.</p>
+      <div id="jadwalInternal"></div>
+    </div>
+    <div class="card">
+      <h2>Info pertandingan — Indonesia</h2>
+      <p><span class="pill info">Info awal — bisa berubah</span></p>
+      <p class="muted">Cek ke penyelenggara sebelum berangkat atau mendaftar. Sumber dan tanggal ditemukan selalu ditampilkan.</p>
+      <label for="cariEvent">Cari pertandingan</label>
+      <input id="cariEvent" type="search" placeholder="Contoh: Kejurnas, Porprov, Surabaya">
+      <div class="chips" id="filterChips" role="group" aria-label="Saring pertandingan">
+        <button type="button" class="chip on" data-filter="semua">Semua</button>
+        <button type="button" class="chip" data-filter="akan">Akan datang</button>
+        <button type="button" class="chip" data-filter="selesai">Selesai</button>
+      </div>
+      <p class="muted" id="hitungEvent"></p>
+    </div>
+    <div id="jadwalEksternal"></div>
+  </section>
+
+  <section id="tab-anggota" class="hidden">
+    <div class="card"><h2>Anggota <span id="jmlAnggota2"></span></h2><div id="daftarAnggota"></div></div>
+  </section>
+
+  <section id="tab-pengurus" class="hidden">
+    <div class="card"><h2>Kepengurusan</h2><div id="daftarPengurus"></div><p class="muted">Kontak hanya ditampilkan kalau yang bersangkutan setuju. Nama tidak ditebak.</p></div>
+  </section>
+
+  <section id="tab-kas" class="hidden">
+    <div class="card">
+      <h2>Uang kas</h2>
+      <p id="kasInfo"></p>
+      <div class="empty" id="qrisBox"><b>QRIS bendahara belum dipasang.</b><br>Pasang gambar QRIS statis bendahara di sini setelah disepakati. Anggota scan QR itu, bayar lewat bank/e-wallet apa pun, lalu bendahara memverifikasi dari mutasi rekeningnya sendiri.</div>
+      <h3>Alurnya</h3>
+      <ol>
+        <li>Bendahara mengumumkan nominal iuran per pertemuan (lihat di atas).</li>
+        <li>Anggota membayar langsung ke bendahara. QRIS statis bendahara dipasang di sini setelah disepakati.</li>
+        <li>Bendahara mencatat pembayaran secara manual dan memverifikasi dari mutasi rekeningnya sendiri.</li>
+        <li>Semua anggota bisa melihat total kas, tapi tidak melihat bukti orang lain.</li>
+      </ol>
+      <p><b>Aplikasi ini tidak pernah meminta password m-banking, PIN, atau OTP siapa pun.</b></p>
+      <h3>Simulasi kas</h3>
+      <p class="muted">Proyeksi dari nominal iuran dan jumlah anggota saat ini. Bukan catatan pembayaran — pembayaran dicatat manual oleh bendahara.</p>
+      <div class="row2"><div><label for="simPertemuan">Jumlah pertemuan</label><input id="simPertemuan" type="number" min="1" inputmode="numeric" value="4"></div><div><label>Per orang</label><p id="simPerOrang" style="margin:6px 0"><b>—</b></p></div></div>
+      <p id="simHasil"></p>
+      <h3>Rekap</h3><div id="rekapKas"></div>
+    </div>
+  </section>
+</main>
+<footer>UNFARI Petanque — bukan UKM resmi. Data internal dibaca dari <code>data.json</code>. Info pertandingan dibaca dari <code>jadwal-eksternal.json</code>, perkiraan biaya dari <code>biaya-per-event.json</code> dan kisaran rute dari <code>rute-biaya.json</code> — file-file yang diperbarui oleh pengecekan harian. Edit perkiraan di aplikasi hanya tersimpan di perangkat ini, belum tersinkron ke anggota lain. Kalau file data tidak bisa dibaca (misalnya dibuka langsung sebagai file), aplikasi memakai salinan cadangan yang menempel di halaman ini.</footer>
+</div>
+</div>
+<div class="toast hidden" id="toast" role="status"></div>
+<script>
+const FALLBACK_DATA={anggota:[],jadwal_internal:[],kas:{bendahara:null,nominal:null,periode:"bulan",pemasukan:[],pengeluaran:[]},nama_lingkaran:"UNFARI Petanque",pengurus:[],prestasi_kampus:[],status_resmi:"Bukan UKM resmi. Lingkaran mahasiswa yang diorganisir sendiri supaya kampus rame.",tagline:"Satu boka, satu semangat. Fokus, tenang, berani di setiap lemparan."};
+const FALLBACK_EVENT=[];
+let DATA=FALLBACK_DATA, EVENTS=FALLBACK_EVENT, META={};
+let BIAYA={}, BIAYA_META={};
+let FILTER="semua";
+function toast(msg){const t=document.getElementById("toast"); if(!t) return; t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add("hidden"),2200)}
+function sudahIkut(i){try{return localStorage.getItem("petanque-ikut-"+i)==="1"}catch(e){return false}}
+function setIkut(i,v){try{localStorage.setItem("petanque-ikut-"+i,v?"1":"0")}catch(e){}}
+function terapkanTema(t){document.documentElement.dataset.theme=t; const b=document.getElementById("temaBtn"); if(b) b.textContent=t==="dark"?"Mode terang":"Mode gelap"; try{localStorage.setItem("petanque-tema",t)}catch(e){}}
+(function(){let t="light"; try{t=localStorage.getItem("petanque-tema")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){} document.documentElement.dataset.theme=t; const b=document.getElementById("temaBtn"); if(b) b.textContent=t==="dark"?"Mode terang":"Mode gelap"})();
+function rp(n){return "Rp"+Math.round(n).toLocaleString("id-ID")}
+function rpRange(a,b){if(a==null||b==null) return "Belum ada kisaran"; if(a===b) return rp(a); return rp(a)+" – "+rp(b)}
+function localBiaya(id){try{return JSON.parse(localStorage.getItem("petanque-biaya-"+id)||"{}")}catch(e){return{}}}
+function saveLocalBiaya(id,patch){const cur=localBiaya(id); localStorage.setItem("petanque-biaya-"+id,JSON.stringify(Object.assign(cur,patch)))}
+function numVal(v){const n=parseInt(String(v).replace(/[^\d]/g,""),10); return isNaN(n)?null:n}
+function calcBiaya(id){
+  const panel=document.getElementById("biaya-"+id); if(!panel) return;
+  const d=BIAYA[id]; if(!d) return;
+  const q=s=>panel.querySelector(s);
+  const modeEl=panel.querySelector('input[name="moda-'+id+'"]:checked');
+  const orang=numVal(q('[data-f="orang"]')?.value), kamar=numVal(q('[data-f="kamar"]')?.value);
+  const hotelManual=numVal(q('[data-f="hotelManual"]')?.value), makan=numVal(q('[data-f="makan"]')?.value);
+  const lokal=numVal(q('[data-f="lokal"]')?.value), daftar=numVal(q('[data-f="pendaftaran"]')?.value);
+  const satuan=q('[data-f="satuan"]')?.value||d.pendaftaran_satuan||"per tim";
+  saveLocalBiaya(id,{mode:modeEl?parseInt(modeEl.value,10):null,orang,kamar,hotelManual,makan,lokal,pendaftaran:daftar,satuan});
+  let mn=0,mx=0; const ada=[], kurang=[], rincian=[];
+  if(modeEl&&orang&&d.transport[parseInt(modeEl.value,10)]){
+    const t=d.transport[parseInt(modeEl.value,10)]; mn+=t.min_sekali_jalan*2*orang; mx+=t.max_sekali_jalan*2*orang; ada.push("Transport pulang-pergi ("+t.nama+")");
+    rincian.push("Transport pulang-pergi ("+t.nama+"): "+rpRange(t.min_sekali_jalan,t.max_sekali_jalan)+" × 2 (PP) × "+orang+" orang = "+rpRange(t.min_sekali_jalan*2*orang,t.max_sekali_jalan*2*orang));
+  } else kurang.push("transport (pilih moda dan isi jumlah orang)");
+  const malam=d.malam;
+  if(hotelManual&&kamar&&malam!=null){mn+=hotelManual*malam*kamar; mx+=hotelManual*malam*kamar; ada.push("Hotel (isi manual)"); rincian.push("Hotel (isi manual): "+rp(hotelManual)+" × "+malam+" malam × "+kamar+" kamar = "+rp(hotelManual*malam*kamar));}
+  else if(d.hotel_per_kamar_per_malam_min!=null&&kamar&&malam!=null){mn+=d.hotel_per_kamar_per_malam_min*malam*kamar; mx+=d.hotel_per_kamar_per_malam_max*malam*kamar; ada.push("Hotel (kisaran)"); rincian.push("Hotel (kisaran): "+rpRange(d.hotel_per_kamar_per_malam_min,d.hotel_per_kamar_per_malam_max)+" × "+malam+" malam × "+kamar+" kamar = "+rpRange(d.hotel_per_kamar_per_malam_min*malam*kamar,d.hotel_per_kamar_per_malam_max*malam*kamar));}
+  else kurang.push("hotel (isi harga per kamar/malam atau jumlah kamar)");
+  if(makan&&orang&&d.hari!=null){mn+=makan*d.hari*orang; mx+=makan*d.hari*orang; ada.push("Makan"); rincian.push("Makan: "+rp(makan)+" × "+d.hari+" hari × "+orang+" orang = "+rp(makan*d.hari*orang));}
+  else kurang.push("makan");
+  if(lokal&&orang&&d.hari!=null){mn+=lokal*d.hari*orang; mx+=lokal*d.hari*orang; ada.push("Transport lokal"); rincian.push("Transport lokal: "+rp(lokal)+" × "+d.hari+" hari × "+orang+" orang = "+rp(lokal*d.hari*orang));}
+  else kurang.push("transport lokal");
+  if(daftar){const v=satuan==="per orang"?(orang?daftar*orang:0):daftar; if(v){mn+=v; mx+=v; ada.push("Pendaftaran"); rincian.push(satuan==="per orang"?("Pendaftaran: "+rp(daftar)+" × "+orang+" orang = "+rp(v)):("Pendaftaran: "+rp(daftar)+" per tim = "+rp(v)));} else kurang.push("pendaftaran (isi jumlah orang kalau per orang)");}
+  else kurang.push("pendaftaran");
+  const total=document.getElementById("total-"+id);
+  if(!ada.length){total.innerHTML="<b>Belum ada yang bisa dihitung.</b><br><span class='muted'>Pilih moda transport, isi jumlah orang/kamar, dan isi komponen lainnya. Semua angka di sini perkiraan.</span>"; return;}
+  total.innerHTML="<b>Total yang sudah terisi: "+rpRange(mn,mx)+"</b>"+(orang?"<br>Per orang: "+rpRange(mn/orang,mx/orang):"")+(rincian.length?"<br><span class='muted'>Rincian:</span><br>"+rincian.map(r=>esc(r)).join("<br>"):"")+"<br><span class='muted'>Sudah masuk total: "+esc(ada.join(", "))+".</span>"+(kurang.length?"<br><span class='muted'>Belum masuk total: "+esc(kurang.join(", "))+".</span>":"");
+}
+function biayaPanel(e){
+  const d=BIAYA[e.id];
+  if(!d) return '<div class="biaya"><p class="muted">Draf perkiraan untuk event ini belum dibuat. Draf dibuat otomatis saat pengecekan harian berikutnya.</p></div>';
+  const L=localBiaya(e.id);
+  const moda=d.transport.length?d.transport.map((t,i)=>`<label class="moda"><input type="radio" name="moda-${e.id}" value="${i}" style="width:auto" ${L.mode===i?"checked":""}> ${esc(t.nama)} — ${rpRange(t.min_sekali_jalan,t.max_sekali_jalan)} sekali jalan / orang<br><span class="muted">${esc(t.catatan||"")}</span></label>`).join(""):'<p class="muted">Belum ada kisaran rute Bandung–'+esc(d.kota_tujuan)+' yang dicek. Akan dicari pada pengecekan harian berikutnya; sementara itu isi komponen lain secara manual.</p>';
+  const hotelTxt=d.hotel_per_kamar_per_malam_min!=null?rpRange(d.hotel_per_kamar_per_malam_min,d.hotel_per_kamar_per_malam_max)+" per kamar per malam":(d.hotel_catatan||"Belum ada kisaran hotel.");
+  return `<div class="biaya" id="biaya-${e.id}">
+    <h3>Perkiraan biaya tandang — dari Bandung</h3>
+    <p><span class="pill info">Perkiraan, bukan harga pasti</span> <span class="muted">Dicek: ${esc(d.dicek_pada||"—")} · Tujuan: ${esc(d.kota_tujuan||"—")} · ${d.malam!=null?d.malam+" malam / "+d.hari+" hari":"Tanggal belum pasti, malam belum bisa dihitung"}</span></p>
+    <p class="muted">${esc(d.catatan||"")}</p>
+    <label>Perjalanan (pilih satu)</label>${moda}
+    <div class="row2">
+      <div><label>Jumlah orang</label><input class="biaya-input" data-f="orang" type="number" min="1" inputmode="numeric" value="${L.orang??""}" placeholder="Mis. 4"></div>
+      <div><label>Jumlah kamar</label><input class="biaya-input" data-f="kamar" type="number" min="0" inputmode="numeric" value="${L.kamar??""}" placeholder="Mis. 2"></div>
+    </div>
+    <label>Hotel — kisaran: ${esc(hotelTxt)}</label>
+    <input class="biaya-input" data-f="hotelManual" type="number" min="0" inputmode="numeric" value="${L.hotelManual??""}" placeholder="Isi manual: Rp per kamar per malam (kosongkan untuk pakai kisaran)">
+    <span class="muted">${esc(d.hotel_catatan||"")}</span>
+    <div class="row2">
+      <div><label>Makan / hari / orang (Rp)</label><input class="biaya-input" data-f="makan" type="number" min="0" inputmode="numeric" value="${L.makan??""}" placeholder="Mis. 50000"></div>
+      <div><label>Transport lokal / hari / orang (Rp)</label><input class="biaya-input" data-f="lokal" type="number" min="0" inputmode="numeric" value="${L.lokal??""}" placeholder="Mis. 30000"></div>
+    </div>
+    <div class="row2">
+      <div><label>Pendaftaran (Rp)</label><input class="biaya-input" data-f="pendaftaran" type="number" min="0" inputmode="numeric" value="${L.pendaftaran??d.pendaftaran_nominal??""}" placeholder="Isi kalau ada"></div>
+      <div><label>Satuan pendaftaran</label><select class="biaya-input" data-f="satuan"><option value="per tim" ${(L.satuan||d.pendaftaran_satuan)==="per tim"?"selected":""}>Per tim</option><option value="per orang" ${(L.satuan||d.pendaftaran_satuan)==="per orang"?"selected":""}>Per orang</option></select></div>
+    </div>
+    <div class="total" id="total-${e.id}"></div>
+    <p class="muted">Sumber kisaran: ${esc((d.sumber_biaya||[]).join(", ")||"—")}. Edit di sini hanya tersimpan di perangkat ini. Kalau ada yang sudah diubah tim dan disimpan bersama, pengecekan harian tidak menimpa kisarannya.</p>
+    <button class="btn" type="button" data-reset="${e.id}">Kembalikan ke draf awal</button>
+  </div>`;
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtTanggal(a,b){if(!a) return "Tanggal belum ada"; const o={day:"numeric",month:"short",year:"numeric"}; const s=new Date(a+"T00:00:00").toLocaleDateString("id-ID",o); if(!b||b===a) return s; return s+" – "+new Date(b+"T00:00:00").toLocaleDateString("id-ID",o)}
+function pill(st){return st==="info_awal"?'<span class="pill info">Info awal</span>':st==="diupdate"?'<span class="pill upd">Diupdate</span>':st==="rencana"?'<span class="pill plan">Rencana</span>':'<span class="pill done">Selesai</span>'}
+async function loadJSON(name){try{const r=await fetch(name,{cache:"no-store"}); if(!r.ok) throw 0; return await r.json()}catch(e){return null}}
+function render(){
+  document.getElementById("nama").textContent=DATA.nama_lingkaran||"UNFARI Petanque";
+  document.getElementById("tagline").textContent=DATA.tagline||"";
+  document.getElementById("statusResmi").textContent=DATA.status_resmi||"";
+  const anggota=DATA.anggota||[]; const kas=DATA.kas||{};
+  const masuk=(kas.pemasukan||[]).reduce((s,x)=>s+(x.nominal||0),0), keluar=(kas.pengeluaran||[]).reduce((s,x)=>s+(x.nominal||0),0);
+  document.getElementById("jmlAnggota").textContent=anggota.length?anggota.length:"Belum diisi";
+  document.getElementById("jmlAnggota2").textContent=anggota.length?("("+anggota.length+" orang)"):"";
+  document.getElementById("jmlEvent").textContent=EVENTS.length||"0";
+  document.getElementById("saldoKas").textContent=(kas.pemasukan||kas.pengeluaran)?("Rp"+(masuk-keluar).toLocaleString("id-ID")):"Belum ada data";
+  document.getElementById("updateInfo").textContent=META.diperbarui_terakhir?("Data info pertandingan terakhir diperbarui: "+META.diperbarui_terakhir+". Sumber cek: "+(META.sumber_cek||[]).join(", ")+"."):"";
+  const internal=DATA.jadwal_internal||[];
+  document.getElementById("jadwalTerdekat").innerHTML=internal.length?internal.map(e=>`<p><b>${esc(e.nama||"Latihan")}</b><br>${esc(e.tanggal||"")} ${esc(e.jam||"")} — ${esc(e.tempat||"")}</p>`).join(""):'<div class="empty">Belum ada jadwal latihan internal. Pengurus mengisinya di <code>data.json</code>.</div>';
+  document.getElementById("jadwalInternal").innerHTML=internal.length?internal.map((e,i)=>{const ikut=(e.peserta||[]).length; const kuota=e.kuota||0; const pct=kuota?Math.min(100,Math.round(ikut/kuota*100)):0; const saya=sudahIkut(i); return `<div class="row-item"><div><b>${esc(e.nama||"Latihan")}</b><br>${esc(e.tanggal||"")} ${esc(e.jam||"")} — ${esc(e.tempat||"")}${e.catatan?`<br><span class="muted">${esc(e.catatan)}</span>`:""}<br><span class="muted">Kuota: ${esc(e.kuota??"—")} · Ikut: ${ikut}</span><div class="progress" aria-hidden="true"><span style="width:${pct}%"></span></div><span class="muted">${saya?"Kamu ikut (tersimpan di perangkat ini).":"Kamu belum menandai ikut."}</span></div><button class="btn" type="button" data-ikut="${i}">${saya?"Batal ikut":"Saya ikut"}</button></div>`}).join(""):'<div class="empty">Belum ada jadwal latihan internal.</div>';
+  document.getElementById("prestasi").innerHTML=(DATA.prestasi_kampus||[]).map(p=>`<p><b>${esc(p.judul)}</b><br>${esc(p.nama)}<br><span class="muted">${esc(p.keterangan)} Sumber: ${esc(p.sumber)}</span></p>`).join("")||'<p class="muted">Belum ada kabar prestasi.</p>';
+  document.getElementById("daftarAnggota").innerHTML=anggota.length?anggota.map(a=>`<div class="row-item"><div><b>${esc(a.nama)}</b><br><span class="muted">${esc(a.prodi||"")} ${esc(a.angkatan||"")}</span></div></div>`).join(""):'<div class="empty">Daftar anggota belum diisi. Nama tidak ditebak — isi hanya nama yang sudah dikonfirmasi di <code>data.json</code>.</div>';
+  document.getElementById("daftarPengurus").innerHTML=(DATA.pengurus||[]).map(p=>`<div class="row-item"><div><b>${esc(p.jabatan)}</b> — ${p.nama?esc(p.nama):"<span class='muted'>Nama belum diisi</span>"}<br><span class="muted">${esc(p.tugas||"")}${p.kontak_tampil?" · "+esc(p.kontak_tampil):""}</span></div></div>`).join("")||'<p class="muted">Belum ada data pengurus.</p>';
+  var bendaharaTampil=kas.bendahara?kas.bendahara.replace(/\.+$/,"")+".":"belum diisi.";
+  var nominalKas=(kas.nominal!=null?kas.nominal:kas.nominal_per_bulan); var periodeKas=kas.periode||"bulan";
+  document.getElementById("kasInfo").textContent=nominalKas!=null?("Iuran: Rp"+nominalKas.toLocaleString("id-ID")+" per "+periodeKas+". Bendahara: "+bendaharaTampil):(kas.bendahara?("Bendahara: "+bendaharaTampil+" Nominal iuran belum diisi."):"Nominal iuran dan bendahara belum diisi.");
+  document.getElementById("rekapKas").innerHTML=`<p>Masuk: Rp${masuk.toLocaleString("id-ID")}<br>Keluar: Rp${keluar.toLocaleString("id-ID")}<br><b>Saldo: Rp${(masuk-keluar).toLocaleString("id-ID")}</b></p>`;
+  updateSimulasi();
+  renderEvents("");
+}
+function labelStatus(st){return st==="info_awal"?"Info awal — bisa berubah":st==="diupdate"?"Diupdate":st==="rencana"?"Rencana":"Selesai"}
+function teksEvent(e){return e.nama+" — "+fmtTanggal(e.tanggal_mulai,e.tanggal_selesai)+", "+(e.lokasi||"")+". Status: "+labelStatus(e.status)+". Sumber: "+(e.sumber||"—")+(e.sumber_url?" "+e.sumber_url:"")}
+function updateSimulasi(){const el=document.getElementById("simPertemuan"); if(!el) return; const kas=DATA.kas||{}; const nominal=(kas.nominal!=null?kas.nominal:kas.nominal_per_bulan); const n=parseInt(el.value,10); const jml=(DATA.anggota||[]).length; const out=document.getElementById("simHasil"), per=document.getElementById("simPerOrang"); if(nominal==null||!jml||!n||n<1){if(out) out.textContent="Isi nominal iuran dan pastikan ada anggota untuk melihat proyeksi."; if(per) per.innerHTML="<b>—</b>"; return;} if(per) per.innerHTML="<b>"+rp(nominal*n)+"</b>"; if(out) out.innerHTML="Proyeksi terkumpul: <b>"+rp(nominal*n*jml)+"</b> ("+jml+" anggota × "+n+" pertemuan).";}
+function renderEvents(q){
+  const today=new Date().toISOString().slice(0,10);
+  const list=EVENTS.filter(e=>{
+    if(q&&!((e.id||"")+" "+e.nama+" "+(e.lokasi||"")+" "+(e.penyelenggara||"")).toLowerCase().includes(q.toLowerCase())) return false;
+    const selesai=e.status==="selesai"||(e.tanggal_selesai&&e.tanggal_selesai<today);
+    if(FILTER==="selesai") return selesai;
+    if(FILTER==="akan") return !selesai;
+    return true;
+  }).slice().sort((a,b)=>(b.tanggal_mulai||"").localeCompare(a.tanggal_mulai||""));
+  const hitung=document.getElementById("hitungEvent"); if(hitung) hitung.textContent="Menampilkan "+list.length+" dari "+EVENTS.length+" info pertandingan.";
+  document.getElementById("jadwalEksternal").innerHTML=list.length?list.map(e=>`<div class="event"><h3>${esc(e.nama)}</h3><p>${pill(e.status)}<br><b>${fmtTanggal(e.tanggal_mulai,e.tanggal_selesai)}</b><br>${esc(e.lokasi||"")}<br><span class="muted">Penyelenggara: ${esc(e.penyelenggara||"—")}</span><br><span class="muted">Sumber: ${esc(e.sumber||"—")}${e.ditemukan_pada?" · Ditemukan: "+esc(e.ditemukan_pada):""}${e.terakhir_diupdate?" · Terakhir diupdate: "+esc(e.terakhir_diupdate):""}</span><br>${esc(e.catatan||"")}</p>${e.sumber_url?`<a href="${esc(e.sumber_url)}" target="_blank" rel="noopener">Lihat sumber</a>`:""}<br><button class="btn" type="button" data-salin="${e.id}">Salin info</button><button class="btn" type="button" data-biaya-btn="${e.id}" aria-expanded="false">Lihat perkiraan biaya</button><div class="hidden" id="panel-${e.id}">${biayaPanel(e)}</div></div>`).join(""):'<div class="empty">Tidak ada info pertandingan yang cocok.</div>';
+  list.forEach(e=>calcBiaya(e.id));
+}
+document.getElementById("jadwalEksternal").addEventListener("click",ev=>{
+  const s=ev.target.closest("[data-salin]"); if(s){const e=EVENTS.find(x=>x.id===s.dataset.salin); if(e){const txt=teksEvent(e); if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast("Info event disalin."),()=>toast("Gagal menyalin."))} else toast("Salin tidak didukung di perangkat ini.")} return;}
+  const b=ev.target.closest("[data-biaya-btn]"); if(b){const p=document.getElementById("panel-"+b.dataset.biayaBtn); p.classList.toggle("hidden"); b.setAttribute("aria-expanded",String(!p.classList.contains("hidden"))); b.textContent=p.classList.contains("hidden")?"Lihat perkiraan biaya":"Tutup perkiraan biaya"; return;}
+  const r=ev.target.closest("[data-reset]"); if(r){localStorage.removeItem("petanque-biaya-"+r.dataset.reset); renderEvents(document.getElementById("cariEvent").value); const p=document.getElementById("panel-"+r.dataset.reset); if(p) p.classList.remove("hidden"); toast("Perkiraan dikembalikan ke draf awal.");}
+});
+document.getElementById("jadwalEksternal").addEventListener("input",ev=>{if(ev.target.classList.contains("biaya-input")){const panel=ev.target.closest(".biaya"); if(panel) calcBiaya(panel.id.replace("biaya-",""));}});
+document.getElementById("jadwalEksternal").addEventListener("change",ev=>{if(ev.target.name&&ev.target.name.startsWith("moda-")) calcBiaya(ev.target.name.replace("moda-","")); if(ev.target.classList.contains("biaya-input")){const panel=ev.target.closest(".biaya"); if(panel) calcBiaya(panel.id.replace("biaya-",""));}});
+function switchTab(tab){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab)); document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!=="tab-"+tab))}
+document.querySelectorAll(".sidebar, nav#tabs").forEach(n=>n.addEventListener("click",ev=>{const b=ev.target.closest("button[data-tab]"); if(!b) return; switchTab(b.dataset.tab)}));
+document.getElementById("cariEvent").addEventListener("input",ev=>renderEvents(ev.target.value));
+document.getElementById("filterChips").addEventListener("click",ev=>{const c=ev.target.closest("[data-filter]"); if(!c) return; FILTER=c.dataset.filter; document.querySelectorAll("#filterChips .chip").forEach(x=>x.classList.toggle("on",x===c)); renderEvents(document.getElementById("cariEvent").value)});
+document.getElementById("jadwalInternal").addEventListener("click",ev=>{const b=ev.target.closest("[data-ikut]"); if(!b) return; const i=parseInt(b.dataset.ikut,10); setIkut(i,!sudahIkut(i)); render(); toast(sudahIkut(i)?"Kamu ditandai ikut (di perangkat ini).":"Tanda ikut dibatalkan.")});
+document.getElementById("simPertemuan").addEventListener("input",updateSimulasi);
+document.getElementById("temaBtn").addEventListener("click",()=>terapkanTema(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.goto)));
+(async()=>{const d=await loadJSON("data.json"); if(d) DATA=d; const j=await loadJSON("jadwal-eksternal.json"); if(j){META=j; EVENTS=j.event||[]} const b=await loadJSON("biaya-per-event.json"); if(b){BIAYA_META=b; (b.perkiraan||[]).forEach(p=>BIAYA[p.event_id]=p)} const r=await loadJSON("rute-biaya.json"); if(r) BIAYA_META.rute=r; render()})();
+</script>
+</body>
+</html>
