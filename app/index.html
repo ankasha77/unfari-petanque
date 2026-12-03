@@ -275,8 +275,9 @@ function calcBiaya(id){
   const orang=numVal(q('[data-f="orang"]')?.value), kamar=numVal(q('[data-f="kamar"]')?.value);
   const hotelManual=numVal(q('[data-f="hotelManual"]')?.value), makan=numVal(q('[data-f="makan"]')?.value);
   const lokal=numVal(q('[data-f="lokal"]')?.value), daftar=numVal(q('[data-f="pendaftaran"]')?.value);
+  const lainnya=numVal(q('[data-f="lainnya"]')?.value), lainnyaKet=q('[data-f="lainnyaKet"]')?.value||"";
   const satuan=q('[data-f="satuan"]')?.value||d.pendaftaran_satuan||"per tim";
-  saveLocalBiaya(id,{mode:modeEl?parseInt(modeEl.value,10):null,orang,kamar,hotelManual,makan,lokal,pendaftaran:daftar,satuan});
+  saveLocalBiaya(id,{mode:modeEl?parseInt(modeEl.value,10):null,orang,kamar,hotelManual,makan,lokal,pendaftaran:daftar,satuan,lainnya,lainnyaKet});
   let mn=0,mx=0; const ada=[], kurang=[], rincian=[];
   if(modeEl&&orang&&d.transport[parseInt(modeEl.value,10)]){
     const t=d.transport[parseInt(modeEl.value,10)]; mn+=t.min_sekali_jalan*2*orang; mx+=t.max_sekali_jalan*2*orang; ada.push("Transport pulang-pergi ("+t.nama+")");
@@ -288,10 +289,11 @@ function calcBiaya(id){
   else kurang.push("hotel (isi harga per kamar/malam atau jumlah kamar)");
   if(makan&&orang&&d.hari!=null){mn+=makan*d.hari*orang; mx+=makan*d.hari*orang; ada.push("Makan"); rincian.push("Makan: "+rp(makan)+" × "+d.hari+" hari × "+orang+" orang = "+rp(makan*d.hari*orang));}
   else kurang.push("makan");
-  if(lokal&&orang&&d.hari!=null){mn+=lokal*d.hari*orang; mx+=lokal*d.hari*orang; ada.push("Transport lokal"); rincian.push("Transport lokal: "+rp(lokal)+" × "+d.hari+" hari × "+orang+" orang = "+rp(lokal*d.hari*orang));}
+  if(lokal&&orang){mn+=lokal*2*orang; mx+=lokal*2*orang; ada.push("Transport lokal (PP)"); rincian.push("Transport lokal (PP): "+rp(lokal)+" × 2 (PP) × "+orang+" orang = "+rp(lokal*2*orang));}
   else kurang.push("transport lokal");
   if(daftar){const v=satuan==="per orang"?(orang?daftar*orang:0):daftar; if(v){mn+=v; mx+=v; ada.push("Pendaftaran"); rincian.push(satuan==="per orang"?("Pendaftaran: "+rp(daftar)+" × "+orang+" orang = "+rp(v)):("Pendaftaran: "+rp(daftar)+" per tim = "+rp(v)));} else kurang.push("pendaftaran (isi jumlah orang kalau per orang)");}
   else kurang.push("pendaftaran");
+  if(lainnya){mn+=lainnya; mx+=lainnya; ada.push("Biaya lainnya"); rincian.push("Biaya lainnya"+(lainnyaKet?" ("+lainnyaKet+")":"")+": "+rp(lainnya));}
   const total=document.getElementById("total-"+id);
   if(!ada.length){total.innerHTML="<b>Belum ada yang bisa dihitung.</b><br><span class='muted'>Pilih moda transport, isi jumlah orang/kamar, dan isi komponen lainnya. Semua angka di sini perkiraan.</span>"; return;}
   total.innerHTML="<b>Total yang sudah terisi: "+rpRange(mn,mx)+"</b>"+(orang?"<br>Per orang: "+rpRange(mn/orang,mx/orang):"")+(rincian.length?"<br><span class='muted'>Rincian:</span><br>"+rincian.map(r=>esc(r)).join("<br>"):"")+"<br><span class='muted'>Sudah masuk total: "+esc(ada.join(", "))+".</span>"+(kurang.length?"<br><span class='muted'>Belum masuk total: "+esc(kurang.join(", "))+".</span>":"");
@@ -316,11 +318,15 @@ function biayaPanel(e){
     <span class="muted">${esc(d.hotel_catatan||"")}</span>
     <div class="row2">
       <div><label>Makan / hari / orang (Rp)</label><input class="biaya-input" data-f="makan" type="number" min="0" inputmode="numeric" value="${L.makan??""}" placeholder="Mis. 50000"></div>
-      <div><label>Transport lokal / hari / orang (Rp)</label><input class="biaya-input" data-f="lokal" type="number" min="0" inputmode="numeric" value="${L.lokal??""}" placeholder="Mis. 30000"></div>
+      <div><label>Transport lokal / orang, pulang-pergi (Rp)</label><input class="biaya-input" data-f="lokal" type="number" min="0" inputmode="numeric" value="${L.lokal??""}" placeholder="Mis. 30000"></div>
     </div>
     <div class="row2">
       <div><label>Pendaftaran (Rp)</label><input class="biaya-input" data-f="pendaftaran" type="number" min="0" inputmode="numeric" value="${L.pendaftaran??d.pendaftaran_nominal??""}" placeholder="Isi kalau ada"></div>
       <div><label>Satuan pendaftaran</label><select class="biaya-input" data-f="satuan"><option value="per tim" ${(L.satuan||d.pendaftaran_satuan)==="per tim"?"selected":""}>Per tim</option><option value="per orang" ${(L.satuan||d.pendaftaran_satuan)==="per orang"?"selected":""}>Per orang</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label>Biaya lainnya (Rp)</label><input class="biaya-input" data-f="lainnya" type="number" min="0" inputmode="numeric" value="${L.lainnya??""}" placeholder="Isi kalau ada"></div>
+      <div><label>Keterangan biaya lainnya</label><input class="biaya-input" data-f="lainnyaKet" type="text" value="${esc(L.lainnyaKet??"")}" placeholder="Mis. tol, air mineral"></div>
     </div>
     <div class="total" id="total-${e.id}"></div>
     <p class="muted">Sumber kisaran: ${esc((d.sumber_biaya||[]).join(", ")||"—")}. Edit di sini hanya tersimpan di perangkat ini. Kalau ada yang sudah diubah tim dan disimpan bersama, pengecekan harian tidak menimpa kisarannya.</p>
