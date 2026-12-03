@@ -186,13 +186,6 @@ main section{animation:fade .25s ease}
       <h3>Kabar kampus</h3>
       <div id="prestasi"></div>
     </div>
-    <div class="card">
-      <h2>Cara kerja jadwal pertandingan</h2>
-      <p>Info pertandingan di Indonesia masuk otomatis dari pengecekan harian, tanpa persetujuan pengurus. Setiap entri berlabel <b>Info awal — bisa berubah</b>, lengkap dengan sumber dan tanggal ditemukan. Kalau tanggal atau lokasinya berubah, entri itu ditandai <b>Diupdate</b>, tidak dihapus diam-diam. Tujuannya supaya kalian bisa prepare latihan lebih awal.</p>
-      <p>Setiap info pertandingan juga sudah punya <b>draf perkiraan biaya tandang</b> dari Bandung: klik event di tab Jadwal, perkiraannya langsung tampil. Kisaran transport dan hotel dicari saat pengecekan harian, sisanya diisi tim sendiri. Semua angka adalah perkiraan, bukan harga pasti.</p>
-      <p class="muted" id="updateInfo"></p>
-      <div class="quick"><button class="btn" type="button" data-goto="jadwal">Lihat jadwal</button><button class="btn" type="button" data-goto="kas">Lihat kas</button><button class="btn" type="button" data-goto="anggota">Lihat anggota</button></div>
-    </div>
   </section>
 
   <section id="tab-jadwal" class="hidden">
@@ -412,7 +405,6 @@ function render(){
   document.getElementById("jmlAnggota2").textContent=jmlA?("("+jmlA+" orang)"):"";
   document.getElementById("jmlEvent").textContent=EVENTS.length||"0";
   document.getElementById("saldoKas").textContent=(kas.pemasukan||kas.pengeluaran)?("Rp"+(masuk-keluar).toLocaleString("id-ID")):"Belum ada data";
-  document.getElementById("updateInfo").textContent=META.diperbarui_terakhir?("Data info pertandingan terakhir diperbarui: "+META.diperbarui_terakhir+". Sumber cek: "+(META.sumber_cek||[]).join(", ")+"."):"";
   const internal=DATA.jadwal_internal||[];
   document.getElementById("jadwalTerdekat").innerHTML=internal.length?internal.map(e=>`<p><b>${esc(e.nama||"Latihan")}</b><br>${esc(e.tanggal||"")} ${esc(e.jam||"")}${e.tempat?`<br>${esc(e.tempat)}`:""}</p>`).join(""):'<div class="empty">Belum ada jadwal latihan internal. Pengurus mengisinya di <code>data.json</code>.</div>';
   document.getElementById("jadwalInternal").innerHTML=internal.length?internal.map((e,i)=>{const pengurus=!!(SESI&&SESI.peran==="pengurus"); const saya=sudahIkut(i); const ikut=(e.peserta||[]).length+(saya?1:0); const kuota=e.kuota||0; const pct=kuota?Math.min(100,Math.round(ikut/kuota*100)):0; return `<div class="row-item jadwal-item"><div><b>${esc(e.nama||"Latihan")}</b><br>${esc(e.tanggal||"")} ${esc(e.jam||"")}${e.tempat?`<br>${esc(e.tempat)}`:""}${e.catatan?`<br><span class="muted">${esc(e.catatan)}</span>`:""}<br><span class="muted" id="ikut-info-${i}">Kuota: ${esc(e.kuota??"—")} · Ikut: ${ikut}</span>${kuota?`<div class="progress" aria-hidden="true"><span id="ikut-bar-${i}" style="width:${pct}%"></span></div>`:""}<br><span class="muted" id="ikut-nama-${i}">${saya?"Kamu ikut (tersimpan di perangkat ini).":"Kamu belum menandai ikut."}</span>${SESI?"":`<br><span class="muted">Masuk sebagai anggota untuk melihat siapa saja yang ikut.</span>`}</div><div class="jadwal-tombol"><button class="btn" type="button" data-ikut="${i}" data-jadwal="internal-${i}">${saya?"Batal ikut":"Saya ikut"}</button>${pengurus?`<button class="btn" type="button" data-absen="internal-${i}" data-absen-tanggal="">Catat absen</button>`:""}</div></div>${pengurus?`<div class="absen-panel hidden" id="absen-panel-internal-${i}"></div>`:""}`}).join(""):'<div class="empty">Belum ada jadwal latihan internal.</div>';
