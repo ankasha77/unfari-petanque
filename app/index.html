@@ -278,25 +278,27 @@ function calcBiaya(id){
   const lainnya=numVal(q('[data-f="lainnya"]')?.value), lainnyaKet=q('[data-f="lainnyaKet"]')?.value||"";
   const satuan=q('[data-f="satuan"]')?.value||d.pendaftaran_satuan||"per tim";
   saveLocalBiaya(id,{mode:modeEl?parseInt(modeEl.value,10):null,orang,kamar,hotelManual,makan,lokal,pendaftaran:daftar,satuan,lainnya,lainnyaKet});
-  let mn=0,mx=0; const ada=[], kurang=[], rincian=[];
+  let mn=0,mx=0; const ada=[], kurang=[], rincian=[]; let mnP=0,mxP=0,daftarTim=false; const perOrang=[];
   if(modeEl&&orang&&d.transport[parseInt(modeEl.value,10)]){
     const t=d.transport[parseInt(modeEl.value,10)]; mn+=t.min_sekali_jalan*2*orang; mx+=t.max_sekali_jalan*2*orang; ada.push("Transport pulang-pergi ("+t.nama+")");
     rincian.push("Transport pulang-pergi ("+t.nama+"): "+rpRange(t.min_sekali_jalan,t.max_sekali_jalan)+" × 2 (PP) × "+orang+" orang = "+rpRange(t.min_sekali_jalan*2*orang,t.max_sekali_jalan*2*orang));
+    mnP+=t.min_sekali_jalan*2; mxP+=t.max_sekali_jalan*2; perOrang.push("Transport pulang-pergi ("+t.nama+"): "+rpRange(t.min_sekali_jalan,t.max_sekali_jalan)+" × 2 (PP) = "+rpRange(t.min_sekali_jalan*2,t.max_sekali_jalan*2));
   } else kurang.push("transport (pilih moda dan isi jumlah orang)");
   const malam=d.malam;
-  if(hotelManual&&kamar&&malam!=null){mn+=hotelManual*malam*kamar; mx+=hotelManual*malam*kamar; ada.push("Hotel (isi manual)"); rincian.push("Hotel (isi manual): "+rp(hotelManual)+" × "+malam+" malam × "+kamar+" kamar = "+rp(hotelManual*malam*kamar));}
-  else if(d.hotel_per_kamar_per_malam_min!=null&&kamar&&malam!=null){mn+=d.hotel_per_kamar_per_malam_min*malam*kamar; mx+=d.hotel_per_kamar_per_malam_max*malam*kamar; ada.push("Hotel (kisaran)"); rincian.push("Hotel (kisaran): "+rpRange(d.hotel_per_kamar_per_malam_min,d.hotel_per_kamar_per_malam_max)+" × "+malam+" malam × "+kamar+" kamar = "+rpRange(d.hotel_per_kamar_per_malam_min*malam*kamar,d.hotel_per_kamar_per_malam_max*malam*kamar));}
+  if(hotelManual&&kamar&&malam!=null){const hv=hotelManual*malam*kamar; mn+=hv; mx+=hv; ada.push("Hotel (isi manual)"); rincian.push("Hotel (isi manual): "+rp(hotelManual)+" × "+malam+" malam × "+kamar+" kamar = "+rp(hv)); if(orang){mnP+=hv/orang; mxP+=hv/orang; perOrang.push("Hotel (isi manual): "+rp(hv)+" ÷ "+orang+" orang = "+rp(hv/orang));}}
+  else if(d.hotel_per_kamar_per_malam_min!=null&&kamar&&malam!=null){const hMin=d.hotel_per_kamar_per_malam_min*malam*kamar,hMax=d.hotel_per_kamar_per_malam_max*malam*kamar; mn+=hMin; mx+=hMax; ada.push("Hotel (kisaran)"); rincian.push("Hotel (kisaran): "+rpRange(d.hotel_per_kamar_per_malam_min,d.hotel_per_kamar_per_malam_max)+" × "+malam+" malam × "+kamar+" kamar = "+rpRange(hMin,hMax)); if(orang){mnP+=hMin/orang; mxP+=hMax/orang; perOrang.push("Hotel (kisaran): "+rpRange(hMin,hMax)+" ÷ "+orang+" orang = "+rpRange(hMin/orang,hMax/orang));}}
   else kurang.push("hotel (isi harga per kamar/malam atau jumlah kamar)");
-  if(makan&&orang&&d.hari!=null){mn+=makan*d.hari*orang; mx+=makan*d.hari*orang; ada.push("Makan"); rincian.push("Makan: "+rp(makan)+" × "+d.hari+" hari × "+orang+" orang = "+rp(makan*d.hari*orang));}
+  if(makan&&orang&&d.hari!=null){mn+=makan*d.hari*orang; mx+=makan*d.hari*orang; ada.push("Makan"); rincian.push("Makan: "+rp(makan)+" × "+d.hari+" hari × "+orang+" orang = "+rp(makan*d.hari*orang)); mnP+=makan*d.hari; mxP+=makan*d.hari; perOrang.push("Makan: "+rp(makan)+" × "+d.hari+" hari = "+rp(makan*d.hari));}
   else kurang.push("makan");
-  if(lokal&&orang){mn+=lokal*2*orang; mx+=lokal*2*orang; ada.push("Transport lokal (PP)"); rincian.push("Transport lokal (PP): "+rp(lokal)+" × 2 (PP) × "+orang+" orang = "+rp(lokal*2*orang));}
+  if(lokal&&orang){mn+=lokal*2*orang; mx+=lokal*2*orang; ada.push("Transport lokal (PP)"); rincian.push("Transport lokal (PP): "+rp(lokal)+" × 2 (PP) × "+orang+" orang = "+rp(lokal*2*orang)); mnP+=lokal*2; mxP+=lokal*2; perOrang.push("Transport lokal (PP): "+rp(lokal)+" × 2 (PP) = "+rp(lokal*2));}
   else kurang.push("transport lokal");
-  if(daftar){const v=satuan==="per orang"?(orang?daftar*orang:0):daftar; if(v){mn+=v; mx+=v; ada.push("Pendaftaran"); rincian.push(satuan==="per orang"?("Pendaftaran: "+rp(daftar)+" × "+orang+" orang = "+rp(v)):("Pendaftaran: "+rp(daftar)+" per tim = "+rp(v)));} else kurang.push("pendaftaran (isi jumlah orang kalau per orang)");}
+  if(daftar){const v=satuan==="per orang"?(orang?daftar*orang:0):daftar; if(v){mn+=v; mx+=v; ada.push("Pendaftaran"); rincian.push(satuan==="per orang"?("Pendaftaran: "+rp(daftar)+" × "+orang+" orang = "+rp(v)):("Pendaftaran: "+rp(daftar)+" per tim = "+rp(v))); if(satuan==="per orang"){mnP+=daftar; mxP+=daftar; perOrang.push("Pendaftaran: "+rp(daftar)+" per orang");} else {daftarTim=true; perOrang.push("Pendaftaran (per tim, tidak dibagi): "+rp(v));}} else kurang.push("pendaftaran (isi jumlah orang kalau per orang)");}
   else kurang.push("pendaftaran");
-  if(lainnya){mn+=lainnya; mx+=lainnya; ada.push("Biaya lainnya"); rincian.push("Biaya lainnya"+(lainnyaKet?" ("+lainnyaKet+")":"")+": "+rp(lainnya));}
+  if(lainnya){mn+=lainnya; mx+=lainnya; ada.push("Biaya lainnya"); rincian.push("Biaya lainnya"+(lainnyaKet?" ("+lainnyaKet+")":"")+": "+rp(lainnya)); if(orang){mnP+=lainnya/orang; mxP+=lainnya/orang; perOrang.push("Biaya lainnya"+(lainnyaKet?" ("+lainnyaKet+")":"")+": "+rp(lainnya)+" ÷ "+orang+" orang = "+rp(lainnya/orang));}}
   const total=document.getElementById("total-"+id);
   if(!ada.length){total.innerHTML="<b>Belum ada yang bisa dihitung.</b><br><span class='muted'>Pilih moda transport, isi jumlah orang/kamar, dan isi komponen lainnya. Semua angka di sini perkiraan.</span>"; return;}
-  total.innerHTML="<b>Total yang sudah terisi: "+rpRange(mn,mx)+"</b>"+(orang?"<br>Per orang: "+rpRange(mn/orang,mx/orang):"")+(rincian.length?"<br><span class='muted'>Rincian:</span><br>"+rincian.map(r=>esc(r)).join("<br>"):"")+"<br><span class='muted'>Sudah masuk total: "+esc(ada.join(", "))+".</span>"+(kurang.length?"<br><span class='muted'>Belum masuk total: "+esc(kurang.join(", "))+".</span>":"");
+  const blokPerOrang=(orang&&perOrang.length)?("<br><span class='muted'>Rincian per orang ("+orang+" orang):</span><br>"+perOrang.map(r=>esc(r)).join("<br>")+((mnP||mxP)?"<br><b>Total per orang: "+rpRange(mnP,mxP)+"</b>"+(daftarTim?" <span class='muted'>(di luar pendaftaran per tim)</span>":""):"")):"";
+  total.innerHTML="<b>Total yang sudah terisi: "+rpRange(mn,mx)+"</b>"+(rincian.length?"<br><span class='muted'>Rincian total:</span><br>"+rincian.map(r=>esc(r)).join("<br>"):"")+blokPerOrang+"<br><span class='muted'>Sudah masuk total: "+esc(ada.join(", "))+".</span>"+(kurang.length?"<br><span class='muted'>Belum masuk total: "+esc(kurang.join(", "))+".</span>":"");
 }
 function biayaPanel(e){
   const d=BIAYA[e.id];
