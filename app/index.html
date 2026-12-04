@@ -304,7 +304,7 @@ main section{animation:fade .25s ease}
 </div>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
-<div class="lihat-foto hidden" id="lihatFoto" role="dialog" aria-modal="true" aria-label="Foto ukuran penuh"><div><button class="btn" id="tutupFoto" type="button">← Kembali</button></div><img id="gambarPenuh" src="" alt=""></div>
+<div class="lihat-foto hidden" id="lihatFoto" role="dialog" aria-modal="true" aria-label="Foto ukuran penuh, ketuk di luar foto untuk kembali"><img id="gambarPenuh" src="" alt=""></div>
 <script>
 const FALLBACK_DATA={anggota:[],jadwal_internal:[],kas:{bendahara:null,nominal:null,periode:"bulan",pemasukan:[],pengeluaran:[]},nama_lingkaran:"UNFARI Petanque",pengurus:[],prestasi_kampus:[],status_resmi:"Bukan UKM resmi. Lingkaran mahasiswa yang diorganisir sendiri supaya kampus rame.",tagline:"Satu boka, satu semangat. Fokus, tenang, berani di setiap lemparan."};
 const FALLBACK_EVENT=[];
@@ -540,15 +540,14 @@ let DAFTAR_FOTO=[];
 let IDX_FOTO=0;
 function tampilFoto(i){IDX_FOTO=Math.max(0,Math.min(DAFTAR_FOTO.length-1,i)); const f=DAFTAR_FOTO[IDX_FOTO]; if(!f) return; const g=document.getElementById("gambarPenuh"); if(!g) return; g.src=f.src; g.alt=f.alt||"Foto";}
 function geserFoto(arah){if(DAFTAR_FOTO.length<2) return; tampilFoto(IDX_FOTO+arah);}
-function bukaFoto(src,alt,daftar,idx){DAFTAR_FOTO=(daftar&&daftar.length?daftar:[{src:src,alt:alt||"Foto"}]); IDX_FOTO=idx||0; const w=document.getElementById("lihatFoto"); if(!w) return; tampilFoto(IDX_FOTO); w.classList.remove("hidden"); document.body.style.overflow="hidden"; const t=document.getElementById("tutupFoto"); if(t) t.focus();}
+function bukaFoto(src,alt,daftar,idx){DAFTAR_FOTO=(daftar&&daftar.length?daftar:[{src:src,alt:alt||"Foto"}]); IDX_FOTO=idx||0; const w=document.getElementById("lihatFoto"); if(!w) return; tampilFoto(IDX_FOTO); w.classList.remove("hidden"); document.body.style.overflow="hidden";}
 function tutupFoto(){const w=document.getElementById("lihatFoto"); if(!w) return; w.classList.add("hidden"); const g=document.getElementById("gambarPenuh"); if(g) g.removeAttribute("src"); document.body.style.overflow="";}
 document.getElementById("daftarGaleri").addEventListener("click",ev=>{const b=ev.target.closest("[data-foto]"); if(!b) return; const semua=[...document.querySelectorAll("#daftarGaleri [data-foto]")]; const daftar=semua.map(x=>({src:x.dataset.foto,alt:x.dataset.alt})); bukaFoto(b.dataset.foto,b.dataset.alt,daftar,semua.indexOf(b));});
-document.getElementById("tutupFoto").addEventListener("click",tutupFoto);
 document.getElementById("lihatFoto").addEventListener("click",ev=>{if(ev.target.id==="lihatFoto") tutupFoto();});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape") tutupFoto();});
 let SENTUH_X=null;
 let SENTUH_Y=null;
-document.getElementById("lihatFoto").addEventListener("touchstart",ev=>{if((ev.target.closest&&ev.target.closest("#tutupFoto"))||ev.touches.length!==1){SENTUH_X=null; return;} SENTUH_X=ev.touches[0].clientX; SENTUH_Y=ev.touches[0].clientY;},{passive:true});
+document.getElementById("lihatFoto").addEventListener("touchstart",ev=>{if(ev.touches.length!==1){SENTUH_X=null; return;} SENTUH_X=ev.touches[0].clientX; SENTUH_Y=ev.touches[0].clientY;},{passive:true});
 document.getElementById("lihatFoto").addEventListener("touchend",ev=>{if(SENTUH_X===null) return; const t=ev.changedTouches[0]; const dx=t.clientX-SENTUH_X; const dy=t.clientY-SENTUH_Y; SENTUH_X=null; SENTUH_Y=null; if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)) geserFoto(dx<0?1:-1);},{passive:true});
 document.getElementById("jadwalInternal").addEventListener("click",async ev=>{const b=ev.target.closest("[data-ikut]"); if(!b) return; const i=parseInt(b.dataset.ikut,10);
   if(SESI){const jadwal=b.dataset.jadwal; const sedangIkut=b.dataset.ikutBersama==="1"; try{await rpcTandaiIkut(jadwal,!sedangIkut); toast(!sedangIkut?"Kamu ditandai ikut — terlihat semua anggota yang login.":"Tanda ikut dibatalkan."); muatKehadiran();}catch(e){toast("Gagal menyimpan. Periksa koneksi, lalu coba lagi.")} return;}
