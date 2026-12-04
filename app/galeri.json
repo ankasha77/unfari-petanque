@@ -14,6 +14,48 @@
       },
       {
         "src": "galeri/random-4.jpg"
+      },
+      {
+        "src": "galeri/random-5.jpg"
+      },
+      {
+        "src": "galeri/random-6.jpg"
+      },
+      {
+        "src": "galeri/random-7.jpg"
+      },
+      {
+        "src": "galeri/random-8.jpg"
+      },
+      {
+        "src": "galeri/random-9.jpg"
+      },
+      {
+        "src": "galeri/random-10.jpg"
+      },
+      {
+        "src": "galeri/random-11.jpg"
+      },
+      {
+        "src": "galeri/random-12.jpg"
+      }
+    ]
+  },
+  {
+    "judul": "Foto Pertandingan",
+    "kategori": "pertandingan",
+    "foto": [
+      {
+        "src": "galeri/pertandingan-1.jpg"
+      },
+      {
+        "src": "galeri/pertandingan-2.jpg"
+      },
+      {
+        "src": "galeri/pertandingan-3.jpg"
+      },
+      {
+        "src": "galeri/pertandingan-4.jpg"
       }
     ]
   }
