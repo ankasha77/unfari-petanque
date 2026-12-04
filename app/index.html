@@ -145,10 +145,8 @@ main section>*:nth-child(5){animation-delay:.2s}
 #jadwalInternal .row-item{border-inline-start:4px solid var(--green2)}
 #daftarDadakan .row-item{border-inline-start:4px solid #d97706}
 #daftarDadakan .absen-panel{border-inline-start:4px solid #d97706}
-.stat-kas{margin-bottom:12px}
-.stat-kas b{font-size:clamp(15px,4.5vw,18px);line-height:1.25}
-.stat-kas .saldo{background:var(--greenbg);border-color:var(--greenline)}
-.stat-kas .saldo b{color:var(--amber);font-size:clamp(16px,5vw,20px)}
+#rekapKas>p:first-of-type{background:var(--greenbg);border:1px solid var(--greenline);border-radius:14px;padding:14px 16px;line-height:1.7}
+#rekapKas>p:first-of-type b{color:var(--amber);font-size:17px}
 #qrisBox img{border-radius:16px;border:1px solid var(--line);box-shadow:0 8px 20px rgba(20,83,45,.14)}
 .galeri-tombol{border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(20,83,45,.10)}
 .galeri-foto{transition:transform .25s ease}
@@ -385,7 +383,7 @@ function tampilkanKas(){
   const saldoEl=document.getElementById("saldoKas"); if(saldoEl) saldoEl.textContent="Rp"+(masuk-keluar).toLocaleString("id-ID");
   const rekap=document.getElementById("rekapKas"); if(!rekap) return;
   const entri=(KAS_DB.entri||[]).map(e=>{const tgl=e.tanggal?esc(fmtTanggal(String(e.tanggal).slice(0,10))):""; return "<div class='rinc-row'><span>"+esc(e.keterangan)+(tgl?"<small>"+tgl+"</small>":"")+"</span><b>"+(e.jenis==="masuk"?"+":"−")+rp(e.jumlah)+"</b></div>";}).join("");
-  rekap.innerHTML="<div class='stat stat-kas'><div><b>Rp"+masuk.toLocaleString("id-ID")+"</b><span class='muted'>Masuk</span></div><div><b>Rp"+keluar.toLocaleString("id-ID")+"</b><span class='muted'>Keluar</span></div><div class='saldo'><b>Rp"+(masuk-keluar).toLocaleString("id-ID")+"</b><span class='muted'>Saldo</span></div></div>"+(entri?"<div class='rinc-judul'>Catatan terbaru</div>"+entri:"")+(SESI?"":'<p class="muted">Masuk sebagai anggota untuk melihat catatan kas.</p>');
+  rekap.innerHTML="<p>Masuk: Rp"+masuk.toLocaleString("id-ID")+"<br>Keluar: Rp"+keluar.toLocaleString("id-ID")+"<br><b>Saldo: Rp"+(masuk-keluar).toLocaleString("id-ID")+"</b></p>"+(entri?"<div class='rinc-judul'>Catatan terbaru</div>"+entri:"")+(SESI?"":'<p class="muted">Masuk sebagai anggota untuk melihat catatan kas.</p>');
 }
 async function muatKasTab(){
   const formBox=document.getElementById("buktiFormBox");
