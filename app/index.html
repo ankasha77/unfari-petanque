@@ -246,24 +246,24 @@ main section{animation:fade .25s ease}
       <div id="qrisBox"><a href="qris.png" target="_blank" rel="noopener"><img src="qris.png" alt="QRIS untuk bayar iuran" style="max-width:260px;width:100%;height:auto;display:block;margin:0 auto"></a><p class="muted" style="text-align:center">Scan untuk bayar iuran. Nominal dimasukkan sendiri di aplikasi pembayaran.</p></div>
       <h3>Alurnya</h3>
       <ol>
-        <li>Bendahara mengumumkan nominal iuran per pertemuan (lihat di atas).</li>
+        <li>Nominal iuran Rp2.000 per bukti (lihat di atas). Siapa pun boleh bayar kapan saja, ikut pertemuan atau tidak, atas kemauan sendiri.</li>
         <li>Anggota membayar lewat QRIS di atas, lalu kirim foto bukti lewat form di bawah (harus masuk sebagai anggota).</li>
-        <li>Bendahara memeriksa bukti dan menekan Verifikasi. Begitu diverifikasi, Rp2.000 langsung masuk ke total kas di bawah dan status anggota itu jadi Lunas.</li>
-        <li>Semua anggota bisa melihat total kas dan catatan kasnya, tapi foto bukti hanya bisa dilihat bendahara.</li>
+        <li>Bendahara memeriksa bukti dan menekan Verifikasi. Begitu diverifikasi, Rp2.000 langsung masuk ke total kas di bawah.</li>
+        <li>Semua anggota bisa melihat total kas dan catatan kasnya, tapi foto bukti hanya bisa dilihat bendahara. Tidak ada status lunas per pertemuan, karena bayarnya sukarela.</li>
       </ol>
       <p><b>Aplikasi ini tidak pernah meminta password m-banking, PIN, atau OTP siapa pun.</b></p>
       <div id="buktiFormBox" class="hidden">
         <h3>Kirim bukti bayar</h3>
-        <p class="muted">Bayar dulu lewat QRIS di atas, lalu kirim foto buktinya di sini. Nominal tetap Rp2.000 per pertemuan.</p>
+        <p class="muted">Bayar dulu lewat QRIS di atas, lalu kirim foto buktinya di sini. Nominal tetap Rp2.000 per bukti.</p>
         <form id="formBukti">
-          <label for="buktiTanggal">Tanggal pertemuan</label>
+          <label for="buktiTanggal">Tanggal bayar</label>
           <input id="buktiTanggal" type="date" required>
           <label for="buktiFoto">Foto bukti bayar</label>
           <input id="buktiFoto" type="file" accept="image/*" required>
           <p class="muted" id="buktiError" role="alert"></p>
           <button class="btn" type="submit">Kirim bukti</button>
         </form>
-        <h3>Iuran saya</h3>
+        <h3>Riwayat bayar saya</h3>
         <div id="iuranSaya"></div>
       </div>
       <div id="verifBox" class="hidden">
@@ -353,7 +353,7 @@ async function muatKasTab(){
 async function muatIuranSaya(){
   const el=document.getElementById("iuranSaya"); if(!el) return;
   try{const rows=await rpcBuktiSaya();
-    el.innerHTML=rows.length?rows.map(b=>{const st=b.status==="diverifikasi"?'<span class="pill upd">Lunas</span>':b.status==="ditolak"?'<span class="pill info">Ditolak</span>':'<span class="pill plan">Menunggu verifikasi</span>'; return "<div class='rinc-row'><span>"+esc(fmtTanggal(b.tanggal))+" · Rp2.000"+(b.status==="ditolak"&&b.alasan_tolak?"<small>Alasan: "+esc(b.alasan_tolak)+"</small>":"")+"</span>"+st+"</div>";}).join(""):'<p class="muted">Belum ada bukti yang kamu kirim.</p>';
+    el.innerHTML=rows.length?rows.map(b=>{const st=b.status==="diverifikasi"?'<span class="pill upd">Terverifikasi</span>':b.status==="ditolak"?'<span class="pill info">Ditolak</span>':'<span class="pill plan">Menunggu verifikasi</span>'; return "<div class='rinc-row'><span>"+esc(fmtTanggal(b.tanggal))+" · Rp2.000"+(b.status==="ditolak"&&b.alasan_tolak?"<small>Alasan: "+esc(b.alasan_tolak)+"</small>":"")+"</span>"+st+"</div>";}).join(""):'<p class="muted">Belum ada bukti yang kamu kirim.</p>';
   }catch(e){el.innerHTML='<p class="muted">Iuran tidak bisa dimuat. '+(rpcBelumAda(e)?"Fitur bukti bayar belum aktif di server.":"Periksa koneksi, lalu muat ulang halaman.")+'</p>';}
 }
 async function muatVerif(){
@@ -539,7 +539,7 @@ document.getElementById("dadakanTanggal").addEventListener("change",ev=>{ev.targ
 document.getElementById("formDadakan").addEventListener("submit",async ev=>{ev.preventDefault(); const err=document.getElementById("dadakanError"); err.textContent=""; const nama=document.getElementById("dadakanNama").value.trim(); const tanggal=document.getElementById("dadakanTanggal").value; const jam=document.getElementById("dadakanJam").value.trim(); const tempat=document.getElementById("dadakanTempat").value.trim(); const catatan=document.getElementById("dadakanCatatan").value.trim(); if(!nama||!tanggal){err.textContent="Isi nama latihan dan tanggal."; return;} try{await rpcBuatDadakan(nama,tanggal,jam||null,tempat||null,catatan||null); ev.target.reset(); const dt0=document.getElementById("dadakanTanggal"); if(dt0){delete dt0.dataset.diubah; dt0.value=tanggalHariIni();} toast("Latihan dadakan tersimpan."); muatDadakan();}catch(e){toast(rpcBelumAda(e)?"Fitur absen belum aktif di server.":"Gagal menyimpan. Periksa koneksi, lalu coba lagi.");}});
 document.getElementById("btnRekap").addEventListener("click",async ()=>{const panel=document.getElementById("panelRekap"); if(!panel) return; if(!panel.classList.contains("hidden")){panel.classList.add("hidden"); panel.innerHTML=""; return;} panel.classList.remove("hidden"); panel.innerHTML='<p class="muted">Memuat rekap…</p>'; try{const data=await rpcRekapAbsen(); panel.innerHTML=rekapHTML(data);}catch(e){panel.classList.add("hidden"); panel.innerHTML=""; toast(rpcBelumAda(e)?"Fitur absen belum aktif di server.":"Tidak bisa memuat rekap. Periksa koneksi, lalu coba lagi.");}});
 document.getElementById("simPertemuan").addEventListener("input",updateSimulasi);
-document.getElementById("formBukti").addEventListener("submit",async ev=>{ev.preventDefault(); const err=document.getElementById("buktiError"); err.textContent=""; const tanggal=document.getElementById("buktiTanggal").value; const file=document.getElementById("buktiFoto").files[0]; if(!tanggal||!file){err.textContent="Isi tanggal pertemuan dan pilih foto bukti."; return;} try{const foto=await kompresFoto(file); if(foto.length>1200000){err.textContent="Foto masih terlalu besar. Coba foto lain."; return;} await rpcKirimBukti(tanggal,foto); ev.target.reset(); const dt=document.getElementById("buktiTanggal"); if(dt) dt.value=tanggalHariIni(); toast("Bukti terkirim. Menunggu verifikasi bendahara."); muatKasTab();}catch(e){const msg=pesanRpc(e); if(/sudah ada bukti/i.test(msg)){err.textContent="Untuk tanggal itu sudah ada bukti yang menunggu atau sudah diverifikasi.";} else err.textContent=rpcBelumAda(e)?"Fitur bukti bayar belum aktif di server.":"Gagal mengirim. Periksa koneksi, lalu coba lagi.";}});
+document.getElementById("formBukti").addEventListener("submit",async ev=>{ev.preventDefault(); const err=document.getElementById("buktiError"); err.textContent=""; const tanggal=document.getElementById("buktiTanggal").value; const file=document.getElementById("buktiFoto").files[0]; if(!tanggal||!file){err.textContent="Isi tanggal pertemuan dan pilih foto bukti."; return;} try{const foto=await kompresFoto(file); if(foto.length>1200000){err.textContent="Foto masih terlalu besar. Coba foto lain."; return;} await rpcKirimBukti(tanggal,foto); ev.target.reset(); const dt=document.getElementById("buktiTanggal"); if(dt) dt.value=tanggalHariIni(); toast("Bukti terkirim. Menunggu verifikasi bendahara."); muatKasTab();}catch(e){err.textContent=pesanRpc(e)||(rpcBelumAda(e)?"Fitur bukti bayar belum aktif di server.":"Gagal mengirim. Periksa koneksi, lalu coba lagi.");}});
 document.getElementById("daftarVerif").addEventListener("click",async ev=>{const v=ev.target.closest("[data-verif]"); const t=ev.target.closest("[data-tolak]"); if(!v&&!t) return; const id=v?v.dataset.verif:t.dataset.tolak; const alasanEl=document.querySelector("[data-alasan='"+id+"']"); const alasan=alasanEl?alasanEl.value.trim():""; if(t&&!alasan){toast("Isi alasan penolakan dulu."); return;} try{await rpcVerifikasiBukti(id,!!v,alasan||null); toast(v?"Bukti diverifikasi. Rp2.000 masuk ke kas.":"Bukti ditolak."); muatKasTab();}catch(e){toast(pesanRpc(e)||(rpcBelumAda(e)?"Fitur bukti bayar belum aktif di server.":"Gagal memproses. Periksa koneksi, lalu coba lagi."));}});
 document.getElementById("formKasManual").addEventListener("submit",async ev=>{ev.preventDefault(); const err=document.getElementById("kasManualError"); err.textContent=""; const jenis=document.getElementById("kasJenis").value; const jumlah=parseInt(document.getElementById("kasJumlah").value,10); const ket=document.getElementById("kasKet").value.trim(); if(!jumlah||jumlah<=0||!ket){err.textContent="Isi jumlah dan keterangan."; return;} try{await rpcKasManual(jenis,jumlah,ket); ev.target.reset(); toast("Catatan kas tersimpan."); muatKasTab();}catch(e){err.textContent=pesanRpc(e)||(rpcBelumAda(e)?"Fitur kas belum aktif di server.":"Gagal menyimpan. Periksa koneksi, lalu coba lagi.");}});
 document.getElementById("masukBtn").addEventListener("click",async ()=>{if(SESI){const token=SESI.token; SESI=null; try{localStorage.removeItem("petanque-sesi")}catch(e){} try{await rpc("keluar",{p_token:token})}catch(e){} perbaruiTombolMasuk(); render(); toast("Kamu sudah keluar."); return;} const p=document.getElementById("loginPanel"); p.classList.toggle("hidden"); if(!p.classList.contains("hidden")) document.getElementById("loginNama").focus();});
