@@ -39,8 +39,11 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12p
 .menu-hp .side-foot{margin-top:8px;font-size:12px;color:var(--muted);padding:0 6px;line-height:1.5}
 header h1{margin:0;font-size:26px;letter-spacing:-.4px} header p{margin:6px 0 0;color:var(--muted)}
 .status-resmi{font-size:13px;margin:8px 0 0}
-.baris-sapa{display:flex;gap:8px;align-items:center;justify-content:space-between;flex:none}
+.baris-sapa{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex:none}
 .tombol-sapa{display:flex;gap:8px;align-items:center;flex:none}
+.kolom-foto{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+#sapaNama{font-size:12px;text-align:center}
+#sapaNama:empty{display:none}
 
 main{padding:0} .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
 .card.dark{background:linear-gradient(135deg,#1c1c1c 0%,#14532d 135%);color:#fff;border-color:var(--dark)} .card.dark .muted{color:#d4d4d4}
@@ -144,12 +147,12 @@ main section{animation:fade .25s ease}
 </aside>
 <div class="shell">
 <header>
-  <div class="judul"><img class="logo-foto-header" src="logo-rifal.png" alt="Logo UNFARI Petanque"><div>
+  <div class="judul"><div class="kolom-foto"><img class="logo-foto-header" src="logo-rifal.png" alt="Logo UNFARI Petanque"><span id="sapaNama" class="muted"></span></div><div>
   <h1 id="nama">UNFARI Petanque</h1>
   <p id="tagline"></p>
   <p class="status-resmi" id="statusResmi"></p>
   </div></div>
-  <div class="baris-sapa"><span id="sapaNama" class="muted"></span><span class="tombol-sapa"><button class="btn theme-btn" id="masukBtn" type="button">Masuk anggota</button><button class="btn theme-btn" id="temaBtn" type="button">Mode gelap</button></span></div>
+  <div class="baris-sapa"><span class="tombol-sapa"><button class="btn theme-btn" id="masukBtn" type="button">Masuk anggota</button><button class="btn theme-btn" id="temaBtn" type="button">Mode gelap</button></span></div>
 </header>
 <div class="menu-hp">
   <button class="tombol-menu" id="lipatMenuHp" type="button" aria-expanded="false" aria-controls="daftarMenuHp">Menu<span class="panah">▾</span></button>
