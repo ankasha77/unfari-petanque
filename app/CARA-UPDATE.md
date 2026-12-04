@@ -67,3 +67,16 @@ Nama anggota TIDAK disimpan di `data.json` lagi sejak v2 (2026-12-02):
 nama anggota hanya ada di database Supabase dan terlihat setelah login;
 menambah anggota baru berarti membuat profilnya di Supabase, bukan di file ini.
 Jangan pernah menulis password m-banking, PIN, atau OTP di file apa pun.
+
+## Galeri (foto latihan & pertandingan)
+
+- Foto galeri dibaca dari `galeri.json`: larik grup, tiap grup berisi
+  `judul`, `tanggal` (YYYY-MM-DD), `kategori` ("latihan" atau
+  "pertandingan"), dan `foto` (larik `{src, keterangan}`).
+- Tab Galeri punya tombol pilihan di atas: Semua / Latihan /
+  Pertandingan. Grup tanpa `kategori` hanya tampil di "Semua" —
+  jadi selalu isi `kategori` saat menambah grup baru.
+- Foto disimpan sebagai file di dalam folder `app/` (misal
+  `app/galeri/namafile.jpg`) dan `src` ditulis relatif terhadap
+  folder `app/`. Galeri bersifat publik: jangan menaruh foto
+  yang tidak boleh ditampilkan publik, PIN, atau kontak apa pun.

@@ -295,7 +295,13 @@ main section{animation:fade .25s ease}
   </section>
 
   <section id="tab-galeri" class="hidden">
-    <div class="card"><h2>Galeri</h2><div id="daftarGaleri"></div></div>
+    <div class="card"><h2>Galeri</h2>
+      <div class="chips" id="chipGaleri" role="group" aria-label="Saring galeri">
+        <button type="button" class="chip on" data-kat="semua">Semua</button>
+        <button type="button" class="chip" data-kat="latihan">Latihan</button>
+        <button type="button" class="chip" data-kat="pertandingan">Pertandingan</button>
+      </div>
+    <div id="daftarGaleri"></div></div>
   </section>
 </main>
 </div>
@@ -310,6 +316,7 @@ let FILTER="semua";
 let SESI=null;
 let DADAKAN=[];
 let GALERI=[];
+let KAT_GALERI="semua";
 let KAS_DB={masuk:0,keluar:0,entri:[]};
 const SUPABASE_URL="https://eygnlrrfhhksvezbjgql.supabase.co";
 const SUPABASE_KEY="sb_publishable_oU0IICtsvEywsVAEvpsmpg_JnG-4XN4";
@@ -470,7 +477,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function fmtTanggal(a,b){if(!a) return "Tanggal belum ada"; const o={day:"numeric",month:"short",year:"numeric"}; const s=new Date(a+"T00:00:00").toLocaleDateString("id-ID",o); if(!b||b===a) return s; return s+" – "+new Date(b+"T00:00:00").toLocaleDateString("id-ID",o)}
 function pill(st){return st==="info_awal"?'<span class="pill info">Info awal</span>':st==="diupdate"?'<span class="pill upd">Diupdate</span>':st==="rencana"?'<span class="pill plan">Rencana</span>':'<span class="pill done">Selesai</span>'}
 async function loadJSON(name){try{const r=await fetch(name,{cache:"no-store"}); if(!r.ok) throw 0; return await r.json()}catch(e){return null}}
-function renderGaleri(){const el=document.getElementById("daftarGaleri"); if(!el) return; if(!GALERI.length){el.innerHTML='<div class="empty">Belum ada foto.</div>'; return;} el.innerHTML=GALERI.map(g=>{const fotos=(g.foto||[]).map(f=>'<a href="'+esc(f.src)+'" target="_blank" rel="noopener"><img class="galeri-foto" src="'+esc(f.src)+'" alt="'+esc(f.keterangan||g.judul||"Foto")+'" loading="lazy"></a>').join(""); return "<h3>"+esc(g.judul||"Galeri")+(g.tanggal?" · "+esc(fmtTanggal(g.tanggal)):"")+"</h3>"+'<div class="galeri-grid">'+fotos+"</div>";}).join("");}
+function renderGaleri(){const el=document.getElementById("daftarGaleri"); if(!el) return; const daftar=GALERI.filter(g=>KAT_GALERI==="semua"||g.kategori===KAT_GALERI); if(!daftar.length){el.innerHTML='<div class="empty">'+(KAT_GALERI==="latihan"?"Belum ada foto latihan.":KAT_GALERI==="pertandingan"?"Belum ada foto pertandingan.":"Belum ada foto.")+'</div>'; return;} el.innerHTML=daftar.map(g=>{const fotos=(g.foto||[]).map(f=>'<a href="'+esc(f.src)+'" target="_blank" rel="noopener"><img class="galeri-foto" src="'+esc(f.src)+'" alt="'+esc(f.keterangan||g.judul||"Foto")+'" loading="lazy"></a>').join(""); return "<h3>"+esc(g.judul||"Galeri")+(g.tanggal?" · "+esc(fmtTanggal(g.tanggal)):"")+"</h3>"+'<div class="galeri-grid">'+fotos+"</div>";}).join("");}
 function render(){
   document.getElementById("nama").textContent=DATA.nama_lingkaran||"UNFARI Petanque";
   document.getElementById("tagline").textContent=DATA.tagline||"";
@@ -532,6 +539,7 @@ document.getElementById("lipatMenuHp").addEventListener("click",()=>{const d=doc
 document.getElementById("daftarMenuHp").addEventListener("click",ev=>{if(ev.target.closest("button[data-tab]")) tutupMenuHp()});
 document.getElementById("cariEvent").addEventListener("input",ev=>renderEvents(ev.target.value));
 document.getElementById("filterChips").addEventListener("click",ev=>{const c=ev.target.closest("[data-filter]"); if(!c) return; FILTER=c.dataset.filter; document.querySelectorAll("#filterChips .chip").forEach(x=>x.classList.toggle("on",x===c)); renderEvents(document.getElementById("cariEvent").value)});
+document.getElementById("chipGaleri").addEventListener("click",ev=>{const c=ev.target.closest("[data-kat]"); if(!c) return; KAT_GALERI=c.dataset.kat; document.querySelectorAll("#chipGaleri .chip").forEach(x=>x.classList.toggle("on",x===c)); renderGaleri();});
 document.getElementById("jadwalInternal").addEventListener("click",async ev=>{const b=ev.target.closest("[data-ikut]"); if(!b) return; const i=parseInt(b.dataset.ikut,10);
   if(SESI){const jadwal=b.dataset.jadwal; const sedangIkut=b.dataset.ikutBersama==="1"; try{await rpcTandaiIkut(jadwal,!sedangIkut); toast(!sedangIkut?"Kamu ditandai ikut — terlihat semua anggota yang login.":"Tanda ikut dibatalkan."); muatKehadiran();}catch(e){toast("Gagal menyimpan. Periksa koneksi, lalu coba lagi.")} return;}
   setIkut(i,!sudahIkut(i)); render(); toast(sudahIkut(i)?"Kamu ditandai ikut (di perangkat ini).":"Tanda ikut dibatalkan.")});
