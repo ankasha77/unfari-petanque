@@ -14,7 +14,10 @@
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1.5px);background-size:24px 24px}
 .layout{display:flex;min-height:100vh}
 .sidebar{width:230px;flex:none;background:#fff;border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
-.logo{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:0 6px 18px}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.3px;margin:0 6px 18px;display:flex;align-items:center}
+.logo-foto{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;margin-right:10px}
+.logo-foto-header{display:none}
+.judul{display:flex;gap:10px;align-items:flex-start}
 .logo span{color:var(--green2)}
 .side-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 6px 6px;font-weight:700}
 .sidebar button,.menu-hp button[data-tab]{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:11px 12px;font-weight:600;font-size:14px;cursor:pointer;color:#404040}
@@ -78,6 +81,7 @@ a{color:#166534} .empty{background:#fafafa;border:1px dashed var(--line);border-
   header{flex-direction:column;align-items:stretch}
   header h1{font-size:23px}
   header>div:first-child{min-width:0}
+  .logo-foto-header{display:block;width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
   .badge{max-width:100%;line-height:1.45}
   .menu-hp{display:block;position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:12px}
 }
@@ -125,7 +129,7 @@ main section{animation:fade .25s ease}
 <body>
 <div class="layout">
 <aside class="sidebar" aria-label="Navigasi aplikasi">
-  <p class="logo">UNFARI <span>Petanque</span></p>
+  <p class="logo"><img class="logo-foto" src="logo-rifal.png" alt="">UNFARI <span>Petanque</span></p>
   <button class="tombol-menu" id="lipatMenu" type="button" aria-expanded="true" aria-controls="daftarMenu">Menu<span class="panah">▾</span></button>
   <div id="daftarMenu"><div>
   <button data-tab="beranda" class="on">Beranda</button>
@@ -140,11 +144,11 @@ main section{animation:fade .25s ease}
 </aside>
 <div class="shell">
 <header>
-  <div>
+  <div class="judul"><img class="logo-foto-header" src="logo-rifal.png" alt="Logo UNFARI Petanque"><div>
   <h1 id="nama">UNFARI Petanque</h1>
   <p id="tagline"></p>
   <span class="badge" id="statusResmi"></span>
-  </div>
+  </div></div>
   <div style="display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap;justify-content:flex-end"><span id="sapaNama" class="muted"></span><button class="btn theme-btn" id="masukBtn" type="button">Masuk anggota</button><button class="btn theme-btn" id="temaBtn" type="button">Mode gelap</button><div class="avatar" aria-hidden="true">U</div></div>
 </header>
 <div class="menu-hp">

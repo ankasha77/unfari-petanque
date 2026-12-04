@@ -2,8 +2,8 @@
    pakai cache hanya sebagai cadangan saat offline. File data (.json)
    selalu diambil dari jaringan dulu supaya info pertandingan dan
    perkiraan biaya harian tidak tertahan di cache lama. */
-const CACHE = "unfari-petanque-v1";
-const CORE = ["./", "./index.html", "./icon-192.png", "./icon-512.png", "./manifest.webmanifest"];
+const CACHE = "unfari-petanque-v2";
+const CORE = ["./", "./index.html", "./icon-192.png", "./icon-512.png", "./logo-rifal.png", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
