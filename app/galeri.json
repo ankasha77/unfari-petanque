@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "judul": "Foto Random",
+    "kategori": "random",
+    "foto": [
+      {
+        "src": "galeri/random-1.jpg"
+      },
+      {
+        "src": "galeri/random-2.jpg"
+      },
+      {
+        "src": "galeri/random-3.jpg"
+      },
+      {
+        "src": "galeri/random-4.jpg"
+      }
+    ]
+  }
+]
