@@ -595,6 +595,7 @@ document.getElementById("lipatMenu").addEventListener("click",()=>{const d=docum
 function tutupMenuHp(){const d=document.getElementById("daftarMenuHp"),t=document.getElementById("lipatMenuHp"); if(d)d.classList.add("tertutup"); if(t)t.setAttribute("aria-expanded","false")}
 document.getElementById("lipatMenuHp").addEventListener("click",()=>{const d=document.getElementById("daftarMenuHp"),t=document.getElementById("lipatMenuHp"); const tutup=d.classList.toggle("tertutup"); t.setAttribute("aria-expanded",String(!tutup))});
 document.getElementById("daftarMenuHp").addEventListener("click",ev=>{if(ev.target.closest("button[data-tab]")) tutupMenuHp()});
+window.addEventListener("scroll",()=>{const d=document.getElementById("daftarMenuHp"); if(d&&!d.classList.contains("tertutup")) tutupMenuHp()},{passive:true});
 document.getElementById("cariEvent").addEventListener("input",ev=>renderEvents(ev.target.value));
 document.getElementById("filterChips").addEventListener("click",ev=>{const c=ev.target.closest("[data-filter]"); if(!c) return; FILTER=c.dataset.filter; document.querySelectorAll("#filterChips .chip").forEach(x=>x.classList.toggle("on",x===c)); renderEvents(document.getElementById("cariEvent").value)});
 document.getElementById("chipGaleri").addEventListener("click",ev=>{const c=ev.target.closest("[data-kat]"); if(!c) return; KAT_GALERI=c.dataset.kat; document.querySelectorAll("#chipGaleri .chip").forEach(x=>x.classList.toggle("on",x===c)); renderGaleri();});
