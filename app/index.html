@@ -247,13 +247,43 @@ main section{animation:fade .25s ease}
       <h3>Alurnya</h3>
       <ol>
         <li>Bendahara mengumumkan nominal iuran per pertemuan (lihat di atas).</li>
-        <li>Anggota membayar ke bendahara lewat QRIS di atas.</li>
-        <li>Bendahara mencatat pembayaran secara manual dan memverifikasi dari mutasi rekeningnya sendiri.</li>
-        <li>Semua anggota bisa melihat total kas, tapi tidak melihat bukti orang lain.</li>
+        <li>Anggota membayar lewat QRIS di atas, lalu kirim foto bukti lewat form di bawah (harus masuk sebagai anggota).</li>
+        <li>Bendahara memeriksa bukti dan menekan Verifikasi. Begitu diverifikasi, Rp2.000 langsung masuk ke total kas di bawah dan status anggota itu jadi Lunas.</li>
+        <li>Semua anggota bisa melihat total kas dan catatan kasnya, tapi foto bukti hanya bisa dilihat bendahara.</li>
       </ol>
       <p><b>Aplikasi ini tidak pernah meminta password m-banking, PIN, atau OTP siapa pun.</b></p>
+      <div id="buktiFormBox" class="hidden">
+        <h3>Kirim bukti bayar</h3>
+        <p class="muted">Bayar dulu lewat QRIS di atas, lalu kirim foto buktinya di sini. Nominal tetap Rp2.000 per pertemuan.</p>
+        <form id="formBukti">
+          <label for="buktiTanggal">Tanggal pertemuan</label>
+          <input id="buktiTanggal" type="date" required>
+          <label for="buktiFoto">Foto bukti bayar</label>
+          <input id="buktiFoto" type="file" accept="image/*" required>
+          <p class="muted" id="buktiError" role="alert"></p>
+          <button class="btn" type="submit">Kirim bukti</button>
+        </form>
+        <h3>Iuran saya</h3>
+        <div id="iuranSaya"></div>
+      </div>
+      <div id="verifBox" class="hidden">
+        <h3>Verifikasi bukti — bendahara</h3>
+        <div id="daftarVerif"></div>
+        <h3>Catat kas manual</h3>
+        <p class="muted">Untuk uang tunai dan pengeluaran. Tercatat atas nama kamu sebagai bendahara.</p>
+        <form id="formKasManual">
+          <div class="row2">
+            <div><label for="kasJenis">Jenis</label><select id="kasJenis"><option value="masuk">Masuk</option><option value="keluar">Keluar</option></select></div>
+            <div><label for="kasJumlah">Jumlah (Rp)</label><input id="kasJumlah" type="number" min="1" inputmode="numeric" placeholder="Mis. 2000" required></div>
+          </div>
+          <label for="kasKet">Keterangan</label>
+          <input id="kasKet" type="text" placeholder="Mis. Iuran tunai — Bambang" required>
+          <p class="muted" id="kasManualError" role="alert"></p>
+          <button class="btn" type="submit">Simpan catatan kas</button>
+        </form>
+      </div>
       <h3>Simulasi kas</h3>
-      <p class="muted">Proyeksi dari nominal iuran dan jumlah anggota saat ini. Bukan catatan pembayaran — pembayaran dicatat manual oleh bendahara.</p>
+      <p class="muted">Proyeksi dari nominal iuran dan jumlah anggota saat ini. Bukan catatan pembayaran — pembayaran tercatat lewat bukti terverifikasi atau catatan manual bendahara.</p>
       <div class="row2"><div><label for="simPertemuan">Jumlah pertemuan</label><input id="simPertemuan" type="number" min="1" inputmode="numeric" value="4"></div><div><label>Per orang</label><p id="simPerOrang" style="margin:6px 0"><b>—</b></p></div></div>
       <p id="simHasil"></p>
       <h3>Rekap</h3><div id="rekapKas"></div>
@@ -276,9 +306,11 @@ let FILTER="semua";
 let SESI=null;
 let DADAKAN=[];
 let GALERI=[];
+let KAS_DB={masuk:0,keluar:0,entri:[]};
 const SUPABASE_URL="https://eygnlrrfhhksvezbjgql.supabase.co";
 const SUPABASE_KEY="sb_publishable_oU0IICtsvEywsVAEvpsmpg_JnG-4XN4";
-async function rpc(fn,body){const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}); if(!r.ok) throw new Error("rpc "+fn+" "+r.status); const t=await r.text(); return t?JSON.parse(t):null;}
+async function rpc(fn,body){const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{})}); if(!r.ok){let detail=""; try{const j=await r.json(); detail=j.message||j.error||"";}catch(e){} const err=new Error("rpc "+fn+" "+r.status); err.detail=detail; throw err;} const t=await r.text(); return t?JSON.parse(t):null;}
+function pesanRpc(e){return String((e&&e.detail)||"");}
 async function rpcSaya(token){return rpc("saya",{p_token:token});}
 async function rpcDaftarNama(){return rpc("daftar_nama",{p_token:SESI.token});}
 async function rpcProfilLengkap(){return rpc("profil_lengkap",{p_token:SESI.token});}
@@ -291,6 +323,46 @@ async function rpcBuatDadakan(nama,tanggal,jam,tempat,catatan){return rpc("buat_
 async function rpcLihatAbsen(latihanId,tanggal){return rpc("lihat_absen",{p_token:SESI.token,p_latihan_id:latihanId,p_tanggal:tanggal});}
 async function rpcSimpanAbsen(latihanId,tanggal,hadir){return rpc("simpan_absen",{p_token:SESI.token,p_latihan_id:latihanId,p_tanggal:tanggal,p_hadir:hadir});}
 async function rpcRekapAbsen(){return rpc("rekap_absen",{p_token:SESI.token});}
+function adalahBendahara(){return /bendahara/i.test((SESI&&SESI.jabatan)||"");}
+async function rpcKirimBukti(tanggal,foto){return rpc("kirim_bukti_bayar",{p_token:SESI.token,p_tanggal:tanggal,p_foto_data:foto});}
+async function rpcBuktiSaya(){return rpc("bukti_saya",{p_token:SESI.token});}
+async function rpcDaftarBukti(){return rpc("daftar_bukti_menunggu",{p_token:SESI.token});}
+async function rpcVerifikasiBukti(id,setuju,alasan){return rpc("verifikasi_bukti",{p_token:SESI.token,p_id:id,p_setuju:setuju,p_alasan:alasan||null});}
+async function rpcRingkasanKas(){return rpc("ringkasan_kas",{p_token:SESI?SESI.token:null});}
+async function rpcKasManual(jenis,jumlah,ket){return rpc("tambah_kas_manual",{p_token:SESI.token,p_jenis:jenis,p_jumlah:jumlah,p_keterangan:ket});}
+function tampilkanKas(){
+  const kas=DATA.kas||{};
+  const masuk0=(kas.pemasukan||[]).reduce((s,x)=>s+(x.nominal||0),0), keluar0=(kas.pengeluaran||[]).reduce((s,x)=>s+(x.nominal||0),0);
+  const masuk=masuk0+(KAS_DB.masuk||0), keluar=keluar0+(KAS_DB.keluar||0);
+  const saldoEl=document.getElementById("saldoKas"); if(saldoEl) saldoEl.textContent="Rp"+(masuk-keluar).toLocaleString("id-ID");
+  const rekap=document.getElementById("rekapKas"); if(!rekap) return;
+  const entri=(KAS_DB.entri||[]).map(e=>{const tgl=e.tanggal?esc(fmtTanggal(String(e.tanggal).slice(0,10))):""; return "<div class='rinc-row'><span>"+esc(e.keterangan)+(tgl?"<small>"+tgl+"</small>":"")+"</span><b>"+(e.jenis==="masuk"?"+":"−")+rp(e.jumlah)+"</b></div>";}).join("");
+  rekap.innerHTML="<p>Masuk: Rp"+masuk.toLocaleString("id-ID")+"<br>Keluar: Rp"+keluar.toLocaleString("id-ID")+"<br><b>Saldo: Rp"+(masuk-keluar).toLocaleString("id-ID")+"</b></p>"+(entri?"<div class='rinc-judul'>Catatan terbaru (database)</div>"+entri:"")+(SESI?"":'<p class="muted">Masuk sebagai anggota untuk melihat catatan kas.</p>');
+}
+async function muatKasTab(){
+  const formBox=document.getElementById("buktiFormBox");
+  const verifBox=document.getElementById("verifBox");
+  if(formBox) formBox.classList.toggle("hidden",!SESI);
+  const bendahara=adalahBendahara();
+  if(verifBox) verifBox.classList.toggle("hidden",!bendahara);
+  try{const r=await rpcRingkasanKas(); if(r) KAS_DB={masuk:Number(r.masuk||0),keluar:Number(r.keluar||0),entri:Array.isArray(r.entri)?r.entri:[]};}catch(e){KAS_DB={masuk:0,keluar:0,entri:[]};}
+  tampilkanKas();
+  if(SESI) muatIuranSaya();
+  if(bendahara) muatVerif();
+}
+async function muatIuranSaya(){
+  const el=document.getElementById("iuranSaya"); if(!el) return;
+  try{const rows=await rpcBuktiSaya();
+    el.innerHTML=rows.length?rows.map(b=>{const st=b.status==="diverifikasi"?'<span class="pill upd">Lunas</span>':b.status==="ditolak"?'<span class="pill info">Ditolak</span>':'<span class="pill plan">Menunggu verifikasi</span>'; return "<div class='rinc-row'><span>"+esc(fmtTanggal(b.tanggal))+" · Rp2.000"+(b.status==="ditolak"&&b.alasan_tolak?"<small>Alasan: "+esc(b.alasan_tolak)+"</small>":"")+"</span>"+st+"</div>";}).join(""):'<p class="muted">Belum ada bukti yang kamu kirim.</p>';
+  }catch(e){el.innerHTML='<p class="muted">Iuran tidak bisa dimuat. '+(rpcBelumAda(e)?"Fitur bukti bayar belum aktif di server.":"Periksa koneksi, lalu muat ulang halaman.")+'</p>';}
+}
+async function muatVerif(){
+  const el=document.getElementById("daftarVerif"); if(!el) return;
+  try{const rows=await rpcDaftarBukti();
+    el.innerHTML=rows.length?rows.map(b=>"<div class='row-item jadwal-item'><div><b>"+esc(b.nama)+"</b> · "+esc(fmtTanggal(b.tanggal))+" · Rp2.000<br><span class='muted'>Dikirim "+esc(fmtTanggal(String(b.dibuat_pada||"").slice(0,10)))+"</span></div><img src='"+esc(b.foto_data)+"' alt='Bukti bayar "+esc(b.nama)+"' style='max-width:100%;height:auto;border-radius:12px;display:block'><input type='text' data-alasan='"+esc(b.id)+"' placeholder='Alasan penolakan (wajib kalau tolak)'><div class='jadwal-tombol'><button class='btn' type='button' data-verif='"+esc(b.id)+"'>Verifikasi</button><button class='btn' type='button' data-tolak='"+esc(b.id)+"'>Tolak</button></div></div>").join(""):'<div class="empty">Tidak ada bukti yang menunggu verifikasi.</div>';
+  }catch(e){el.innerHTML='<p class="muted">Daftar verifikasi tidak bisa dimuat. '+(rpcBelumAda(e)?"Fitur bukti bayar belum aktif di server.":"Periksa koneksi, lalu coba lagi.")+'</p>';}
+}
+function kompresFoto(file){return new Promise((res,rej)=>{const img=new Image(); const url=URL.createObjectURL(file); img.onload=()=>{try{const max=1280; let w=img.naturalWidth,h=img.naturalHeight; const s=Math.min(1,max/Math.max(w,h)); w=Math.round(w*s); h=Math.round(h*s); const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",0.8));}catch(err){rej(err);}}; img.onerror=()=>{URL.revokeObjectURL(url); rej(new Error("foto tidak bisa dibaca"));}; img.src=url;});}
 function perbaruiTombolMasuk(){const b=document.getElementById("masukBtn"); const s=document.getElementById("sapaNama"); if(SESI){if(b) b.textContent="Keluar"; if(s) s.textContent="Halo, "+SESI.nama;} else {if(b) b.textContent="Masuk anggota"; if(s) s.textContent="";}}
 async function pulihkanSesi(){let token=null; try{token=localStorage.getItem("petanque-sesi")}catch(e){} if(!token) return; try{const rows=await rpcSaya(token); if(rows&&rows.length){SESI={token,nama:rows[0].nama,jabatan:rows[0].jabatan,peran:rows[0].peran};}}catch(e){} if(!SESI){try{localStorage.removeItem("petanque-sesi")}catch(e){}} perbaruiTombolMasuk();}
 async function muatKehadiran(){if(!SESI) return; const internal=DATA.jadwal_internal||[]; for(let i=0;i<internal.length;i++){const jadwal="internal-"+i; let rows=[]; try{rows=await rpcLihatKehadiran(jadwal);}catch(e){continue;} const ikutNama=rows.filter(r=>r.ikut).map(r=>r.nama); const total=rows.length?Number(rows[0].total_ikut||0):0; const info=document.getElementById("ikut-info-"+i); const namaEl=document.getElementById("ikut-nama-"+i); const bar=document.getElementById("ikut-bar-"+i); const btn=document.querySelector('[data-ikut="'+i+'"]'); const kuota=internal[i].kuota||0; if(info) info.textContent="Kuota: "+(internal[i].kuota??"—")+" · Ikut: "+total+" (terlihat semua anggota yang login)"; if(bar&&kuota) bar.style.width=Math.min(100,Math.round(total/kuota*100))+"%"; if(namaEl) namaEl.textContent=ikutNama.length?("Yang ikut: "+ikutNama.join(", ")+"."):"Belum ada yang menandai ikut."; if(btn){const akuIkut=ikutNama.some(n=>n.toLowerCase()===SESI.nama.toLowerCase()); btn.textContent=akuIkut?"Batal ikut":"Saya ikut"; btn.dataset.ikutBersama=akuIkut?"1":"0";}}}
@@ -400,11 +472,9 @@ function render(){
   document.getElementById("tagline").textContent=DATA.tagline||"";
   document.getElementById("statusResmi").textContent=DATA.status_resmi||"";
   const anggota=DATA.anggota||[]; const jmlA=jumlahAnggota(); const kas=DATA.kas||{};
-  const masuk=(kas.pemasukan||[]).reduce((s,x)=>s+(x.nominal||0),0), keluar=(kas.pengeluaran||[]).reduce((s,x)=>s+(x.nominal||0),0);
   document.getElementById("jmlAnggota").textContent=jmlA?jmlA:"Belum diisi";
   document.getElementById("jmlAnggota2").textContent=jmlA?("("+jmlA+" orang)"):"";
   document.getElementById("jmlEvent").textContent=EVENTS.length||"0";
-  document.getElementById("saldoKas").textContent=(kas.pemasukan||kas.pengeluaran)?("Rp"+(masuk-keluar).toLocaleString("id-ID")):"Belum ada data";
   const internal=DATA.jadwal_internal||[];
   document.getElementById("jadwalTerdekat").innerHTML=internal.length?internal.map(e=>`<p><b>${esc(e.nama||"Latihan")}</b><br>${esc(e.tanggal||"")} ${esc(e.jam||"")}${e.tempat?`<br>${esc(e.tempat)}`:""}</p>`).join(""):'<div class="empty">Belum ada jadwal latihan internal. Pengurus mengisinya di <code>data.json</code>.</div>';
   document.getElementById("jadwalInternal").innerHTML=internal.length?internal.map((e,i)=>{const pengurus=!!(SESI&&SESI.peran==="pengurus"); const saya=sudahIkut(i); const ikut=(e.peserta||[]).length+(saya?1:0); const kuota=e.kuota||0; const pct=kuota?Math.min(100,Math.round(ikut/kuota*100)):0; return `<div class="row-item jadwal-item"><div><b>${esc(e.nama||"Latihan")}</b><br>${esc(e.tanggal||"")} ${esc(e.jam||"")}${e.tempat?`<br>${esc(e.tempat)}`:""}${e.catatan?`<br><span class="muted">${esc(e.catatan)}</span>`:""}<br><span class="muted" id="ikut-info-${i}">Kuota: ${esc(e.kuota??"—")} · Ikut: ${ikut}</span>${kuota?`<div class="progress" aria-hidden="true"><span id="ikut-bar-${i}" style="width:${pct}%"></span></div>`:""}<br><span class="muted" id="ikut-nama-${i}">${saya?"Kamu ikut (tersimpan di perangkat ini).":"Kamu belum menandai ikut."}</span>${SESI?"":`<br><span class="muted">Masuk sebagai anggota untuk melihat siapa saja yang ikut.</span>`}</div><div class="jadwal-tombol"><button class="btn" type="button" data-ikut="${i}" data-jadwal="internal-${i}">${saya?"Batal ikut":"Saya ikut"}</button>${pengurus?`<button class="btn" type="button" data-absen="internal-${i}" data-absen-tanggal="">Catat absen</button>`:""}</div></div>${pengurus?`<div class="absen-panel hidden" id="absen-panel-internal-${i}"></div>`:""}`}).join(""):'<div class="empty">Belum ada jadwal latihan internal.</div>';
@@ -421,7 +491,8 @@ function render(){
   var bendaharaTampil=kas.bendahara?kas.bendahara.replace(/\.+$/,"")+".":"belum diisi.";
   var nominalKas=(kas.nominal!=null?kas.nominal:kas.nominal_per_bulan); var periodeKas=kas.periode||"bulan";
   document.getElementById("kasInfo").textContent=nominalKas!=null?("Iuran: Rp"+nominalKas.toLocaleString("id-ID")+" per "+periodeKas+". Bendahara: "+bendaharaTampil):(kas.bendahara?("Bendahara: "+bendaharaTampil+" Nominal iuran belum diisi."):"Nominal iuran dan bendahara belum diisi.");
-  document.getElementById("rekapKas").innerHTML=`<p>Masuk: Rp${masuk.toLocaleString("id-ID")}<br>Keluar: Rp${keluar.toLocaleString("id-ID")}<br><b>Saldo: Rp${(masuk-keluar).toLocaleString("id-ID")}</b></p>`;
+  tampilkanKas();
+  muatKasTab();
   updateSimulasi();
   renderEvents("");
 }
@@ -468,13 +539,16 @@ document.getElementById("dadakanTanggal").addEventListener("change",ev=>{ev.targ
 document.getElementById("formDadakan").addEventListener("submit",async ev=>{ev.preventDefault(); const err=document.getElementById("dadakanError"); err.textContent=""; const nama=document.getElementById("dadakanNama").value.trim(); const tanggal=document.getElementById("dadakanTanggal").value; const jam=document.getElementById("dadakanJam").value.trim(); const tempat=document.getElementById("dadakanTempat").value.trim(); const catatan=document.getElementById("dadakanCatatan").value.trim(); if(!nama||!tanggal){err.textContent="Isi nama latihan dan tanggal."; return;} try{await rpcBuatDadakan(nama,tanggal,jam||null,tempat||null,catatan||null); ev.target.reset(); const dt0=document.getElementById("dadakanTanggal"); if(dt0){delete dt0.dataset.diubah; dt0.value=tanggalHariIni();} toast("Latihan dadakan tersimpan."); muatDadakan();}catch(e){toast(rpcBelumAda(e)?"Fitur absen belum aktif di server.":"Gagal menyimpan. Periksa koneksi, lalu coba lagi.");}});
 document.getElementById("btnRekap").addEventListener("click",async ()=>{const panel=document.getElementById("panelRekap"); if(!panel) return; if(!panel.classList.contains("hidden")){panel.classList.add("hidden"); panel.innerHTML=""; return;} panel.classList.remove("hidden"); panel.innerHTML='<p class="muted">Memuat rekap…</p>'; try{const data=await rpcRekapAbsen(); panel.innerHTML=rekapHTML(data);}catch(e){panel.classList.add("hidden"); panel.innerHTML=""; toast(rpcBelumAda(e)?"Fitur absen belum aktif di server.":"Tidak bisa memuat rekap. Periksa koneksi, lalu coba lagi.");}});
 document.getElementById("simPertemuan").addEventListener("input",updateSimulasi);
+document.getElementById("formBukti").addEventListener("submit",async ev=>{ev.preventDefault(); const err=document.getElementById("buktiError"); err.textContent=""; const tanggal=document.getElementById("buktiTanggal").value; const file=document.getElementById("buktiFoto").files[0]; if(!tanggal||!file){err.textContent="Isi tanggal pertemuan dan pilih foto bukti."; return;} try{const foto=await kompresFoto(file); if(foto.length>1200000){err.textContent="Foto masih terlalu besar. Coba foto lain."; return;} await rpcKirimBukti(tanggal,foto); ev.target.reset(); const dt=document.getElementById("buktiTanggal"); if(dt) dt.value=tanggalHariIni(); toast("Bukti terkirim. Menunggu verifikasi bendahara."); muatKasTab();}catch(e){const msg=pesanRpc(e); if(/sudah ada bukti/i.test(msg)){err.textContent="Untuk tanggal itu sudah ada bukti yang menunggu atau sudah diverifikasi.";} else err.textContent=rpcBelumAda(e)?"Fitur bukti bayar belum aktif di server.":"Gagal mengirim. Periksa koneksi, lalu coba lagi.";}});
+document.getElementById("daftarVerif").addEventListener("click",async ev=>{const v=ev.target.closest("[data-verif]"); const t=ev.target.closest("[data-tolak]"); if(!v&&!t) return; const id=v?v.dataset.verif:t.dataset.tolak; const alasanEl=document.querySelector("[data-alasan='"+id+"']"); const alasan=alasanEl?alasanEl.value.trim():""; if(t&&!alasan){toast("Isi alasan penolakan dulu."); return;} try{await rpcVerifikasiBukti(id,!!v,alasan||null); toast(v?"Bukti diverifikasi. Rp2.000 masuk ke kas.":"Bukti ditolak."); muatKasTab();}catch(e){toast(pesanRpc(e)||(rpcBelumAda(e)?"Fitur bukti bayar belum aktif di server.":"Gagal memproses. Periksa koneksi, lalu coba lagi."));}});
+document.getElementById("formKasManual").addEventListener("submit",async ev=>{ev.preventDefault(); const err=document.getElementById("kasManualError"); err.textContent=""; const jenis=document.getElementById("kasJenis").value; const jumlah=parseInt(document.getElementById("kasJumlah").value,10); const ket=document.getElementById("kasKet").value.trim(); if(!jumlah||jumlah<=0||!ket){err.textContent="Isi jumlah dan keterangan."; return;} try{await rpcKasManual(jenis,jumlah,ket); ev.target.reset(); toast("Catatan kas tersimpan."); muatKasTab();}catch(e){err.textContent=pesanRpc(e)||(rpcBelumAda(e)?"Fitur kas belum aktif di server.":"Gagal menyimpan. Periksa koneksi, lalu coba lagi.");}});
 document.getElementById("masukBtn").addEventListener("click",async ()=>{if(SESI){const token=SESI.token; SESI=null; try{localStorage.removeItem("petanque-sesi")}catch(e){} try{await rpc("keluar",{p_token:token})}catch(e){} perbaruiTombolMasuk(); render(); toast("Kamu sudah keluar."); return;} const p=document.getElementById("loginPanel"); p.classList.toggle("hidden"); if(!p.classList.contains("hidden")) document.getElementById("loginNama").focus();});
 document.getElementById("loginForm").addEventListener("submit",async ev=>{ev.preventDefault(); const nama=document.getElementById("loginNama").value.trim(); const pin=document.getElementById("loginPin").value.trim(); const err=document.getElementById("loginError"); err.textContent=""; if(!nama||!pin){err.textContent="Isi nama dan PIN."; return;} try{const token=await rpc("masuk_pin",{p_nama:nama,p_pin:pin}); if(!token){err.textContent="Nama atau PIN salah. Coba lagi."; return;} const rows=await rpcSaya(token); if(!rows||!rows.length){err.textContent="Sesi tidak bisa dibaca. Coba lagi."; return;} SESI={token,nama:rows[0].nama,jabatan:rows[0].jabatan,peran:rows[0].peran}; try{localStorage.setItem("petanque-sesi",token)}catch(e){} document.getElementById("loginPanel").classList.add("hidden"); document.getElementById("loginPin").value=""; perbaruiTombolMasuk(); render(); toast("Selamat datang, "+SESI.nama+".");}catch(e){err.textContent="Tidak bisa terhubung ke database. Periksa koneksi, lalu coba lagi.";}});
 document.getElementById("temaBtn").addEventListener("click",()=>terapkanTema(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.goto)));
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});}
 (async()=>{const d=await loadJSON("data.json"); if(d) DATA=d; const j=await loadJSON("jadwal-eksternal.json"); if(j){META=j; EVENTS=j.event||[]} const g=await loadJSON("galeri.json"); if(g) GALERI=g;
-  const b=await loadJSON("biaya-per-event.json"); if(b){BIAYA_META=b; (b.perkiraan||[]).forEach(p=>BIAYA[p.event_id]=p)} const r=await loadJSON("rute-biaya.json"); if(r) BIAYA_META.rute=r; await pulihkanSesi(); const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni(); render()})();
+  const b=await loadJSON("biaya-per-event.json"); if(b){BIAYA_META=b; (b.perkiraan||[]).forEach(p=>BIAYA[p.event_id]=p)} const r=await loadJSON("rute-biaya.json"); if(r) BIAYA_META.rute=r; await pulihkanSesi(); const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni(); const bt=document.getElementById("buktiTanggal"); if(bt&&!bt.value) bt.value=tanggalHariIni(); render()})();
 </script>
 </body>
 </html>
