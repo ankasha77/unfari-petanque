@@ -140,7 +140,7 @@ button:hover{filter:brightness(.97)}
 .chip{border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:var(--r-pill);padding:8px 14px;font-weight:700;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease}
 .chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 .chip:active{transform:scale(.96)}
-.event{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:14px;margin:12px 0;transition:border-color .15s ease}
+.event{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:14px;margin:12px 0;transition:border-color .15s ease;content-visibility:auto;contain-intrinsic-size:auto 320px}
 .event:hover{border-color:var(--border-strong)}
 .event h3{margin-top:0}
 .event .btn{margin-right:6px}
@@ -633,7 +633,7 @@ function kompresFoto(file){return new Promise((res,rej)=>{const img=new Image();
 function perbaruiTombolMasuk(){const b=document.getElementById("masukBtn"); const s=document.getElementById("sapaNama"); if(SESI){if(b) b.textContent="Keluar"; if(s) s.textContent="Halo, "+SESI.nama;} else {if(b) b.textContent="Masuk anggota"; if(s) s.textContent="";} const logo=document.querySelector(".logo-foto-header"); if(logo){const foto=SESI&&SESI.foto?SESI.foto:"logo-rifal.png"; if(logo.getAttribute("src")!==foto) logo.setAttribute("src",foto); logo.alt=SESI&&SESI.foto?("Foto "+SESI.nama):"Logo UNFARI Petanque";}}
 async function pulihkanSesi(){let token=null; try{token=localStorage.getItem("petanque-sesi")}catch(e){} if(!token) return; try{const rows=await rpcSaya(token); if(rows&&rows.length){SESI={token,nama:rows[0].nama,jabatan:rows[0].jabatan,peran:rows[0].peran,foto:rows[0].foto||""};}}catch(e){} if(!SESI){try{localStorage.removeItem("petanque-sesi")}catch(e){}} perbaruiTombolMasuk();}
 async function muatKehadiran(){if(!SESI) return; const internal=DATA.jadwal_internal||[]; for(let i=0;i<internal.length;i++){const jadwal="internal-"+i; let rows=[]; try{rows=await rpcLihatKehadiran(jadwal);}catch(e){continue;} const ikutNama=rows.filter(r=>r.ikut).map(r=>r.nama); const total=rows.length?Number(rows[0].total_ikut||0):0; const info=document.getElementById("ikut-info-"+i); const namaEl=document.getElementById("ikut-nama-"+i); const bar=document.getElementById("ikut-bar-"+i); const btn=document.querySelector('[data-ikut="'+i+'"]'); const kuota=internal[i].kuota||0; if(info) info.textContent="Kuota: "+(internal[i].kuota??"—")+" · Ikut: "+total+" (terlihat semua anggota yang login)"; if(bar&&kuota) bar.style.width=Math.min(100,Math.round(total/kuota*100))+"%"; if(namaEl) namaEl.textContent=ikutNama.length?("Yang ikut: "+ikutNama.join(", ")+"."):"Belum ada yang menandai ikut."; if(btn){const akuIkut=ikutNama.some(n=>n.toLowerCase()===SESI.nama.toLowerCase()); btn.textContent=akuIkut?"Batal ikut":"Saya ikut"; btn.dataset.ikutBersama=akuIkut?"1":"0";}}}
-function profilHTML(a,i){const foto=a.foto||""; const awal=esc((a.nama||"?").trim().charAt(0).toUpperCase()); const bar=foto?'<img class="profil-foto-kecil" src="'+esc(foto)+'" alt="">':'<div class="profil-awal">'+awal+'</div>'; const rw=Array.isArray(a.riwayat)?a.riwayat:[]; const rwHtml=rw.length?'<ul class="profil-riwayat">'+rw.map(r=>{if(typeof r==="string") return "<li>"+esc(r)+"</li>"; const parts=[]; if(r.event) parts.push("<b>"+esc(r.event)+"</b>"); if(r.tahun) parts.push(esc(r.tahun)); if(r.kota) parts.push(esc(r.kota)); if(r.hasil) parts.push(esc(r.hasil)); return "<li>"+parts.join(" · ")+"</li>";}).join("")+"</ul>":'<p class="muted">Belum ada riwayat bertanding yang dicatat.</p>'; const detail=(foto?'<img src="'+esc(foto)+'" alt="Foto '+esc(a.nama)+'">':"")+(a.bio?'<div class="profil-bio">'+esc(a.bio)+'</div>':'<p class="muted">Belum ada biodata.</p>')+'<div class="rinc-judul">Riwayat bertanding</div>'+rwHtml; return '<div class="row-item profil-item"><div class="profil-atas"><div class="profil-bar">'+bar+'<div><b>'+esc(a.nama)+'</b><br><span class="muted">'+esc(a.jabatan||"")+'</span></div></div><button class="btn" type="button" data-profil-btn="'+i+'" aria-expanded="false">Lihat profil</button></div><div class="profil-detail hidden" id="profil-'+i+'">'+detail+'</div></div>';}
+function profilHTML(a,i){const foto=a.foto||""; const awal=esc((a.nama||"?").trim().charAt(0).toUpperCase()); const bar=foto?'<img class="profil-foto-kecil" src="'+esc(foto)+'" alt="" decoding="async">':'<div class="profil-awal">'+awal+'</div>'; const rw=Array.isArray(a.riwayat)?a.riwayat:[]; const rwHtml=rw.length?'<ul class="profil-riwayat">'+rw.map(r=>{if(typeof r==="string") return "<li>"+esc(r)+"</li>"; const parts=[]; if(r.event) parts.push("<b>"+esc(r.event)+"</b>"); if(r.tahun) parts.push(esc(r.tahun)); if(r.kota) parts.push(esc(r.kota)); if(r.hasil) parts.push(esc(r.hasil)); return "<li>"+parts.join(" · ")+"</li>";}).join("")+"</ul>":'<p class="muted">Belum ada riwayat bertanding yang dicatat.</p>'; const detail=(foto?'<img src="'+esc(foto)+'" alt="Foto '+esc(a.nama)+'" decoding="async">':"")+(a.bio?'<div class="profil-bio">'+esc(a.bio)+'</div>':'<p class="muted">Belum ada biodata.</p>')+'<div class="rinc-judul">Riwayat bertanding</div>'+rwHtml; return '<div class="row-item profil-item"><div class="profil-atas"><div class="profil-bar">'+bar+'<div><b>'+esc(a.nama)+'</b><br><span class="muted">'+esc(a.jabatan||"")+'</span></div></div><button class="btn" type="button" data-profil-btn="'+i+'" aria-expanded="false">Lihat profil</button></div><div class="profil-detail hidden" id="profil-'+i+'">'+detail+'</div></div>';}
 function labelLatihan(latihanId){if(typeof latihanId!=="string") return ""; if(latihanId.indexOf("internal-")===0){const i=parseInt(latihanId.slice(9),10); const e=(DATA.jadwal_internal||[])[i]; return e?(e.nama||"Latihan"):"Latihan";} if(latihanId.indexOf("dadakan-")===0){const d=DADAKAN.find(x=>String(x.id)===latihanId.slice(8)); return d?d.nama:"Latihan dadakan";} return latihanId;}
 function absenPanelHTML(latihanId,tanggal,rows){const daftar=(rows||[]).map(r=>'<label class="moda"><input type="checkbox" style="width:auto" data-absen-nama value="'+esc(r.profile_id)+'" '+(r.hadir?"checked":"")+'> '+esc(r.nama)+'</label>').join(""); return '<label>Tanggal absen</label><input type="date" data-absen-tanggal value="'+esc(tanggal)+'">'+(daftar||'<p class="muted">Belum ada anggota.</p>')+'<div class="jadwal-tombol"><button class="btn" type="button" data-absen-simpan>Simpan absen</button><button class="btn" type="button" data-absen-tutup>Tutup</button></div>';}
 function dadakanHTML(){if(!DADAKAN.length) return '<div class="empty">Belum ada latihan dadakan.</div>'; return DADAKAN.map(d=>{const lid="dadakan-"+d.id; const pengurus=!!(SESI&&SESI.peran==="pengurus"); return '<div class="row-item jadwal-item"><div><b>'+esc(d.nama)+'</b><br>'+esc(fmtTanggal(d.tanggal))+(d.jam?" "+esc(d.jam):"")+(d.tempat?'<br>'+esc(d.tempat):"")+(d.catatan?'<br><span class="muted">'+esc(d.catatan)+'</span>':"")+'</div>'+(pengurus?'<div class="jadwal-tombol"><button class="btn" type="button" data-absen="'+esc(lid)+'" data-absen-tanggal="'+esc(d.tanggal||"")+'">Catat absen</button></div>':"")+'</div>'+(pengurus?'<div class="absen-panel hidden" id="absen-panel-'+esc(lid)+'"></div>':"");}).join("");}
@@ -733,7 +733,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function fmtTanggal(a,b){if(!a) return "Tanggal belum ada"; const o={day:"numeric",month:"short",year:"numeric"}; const s=new Date(a+"T00:00:00").toLocaleDateString("id-ID",o); if(!b||b===a) return s; return s+" – "+new Date(b+"T00:00:00").toLocaleDateString("id-ID",o)}
 function pill(st){return st==="info_awal"?'<span class="pill info">Info awal</span>':st==="diupdate"?'<span class="pill upd">Diupdate</span>':st==="rencana"?'<span class="pill plan">Rencana</span>':'<span class="pill done">Selesai</span>'}
 async function loadJSON(name){try{const r=await fetch(name,{cache:"no-store"}); if(!r.ok) throw 0; return await r.json()}catch(e){return null}}
-function renderGaleri(){const el=document.getElementById("daftarGaleri"); if(!el) return; const daftar=GALERI.filter(g=>KAT_GALERI==="semua"||g.kategori===KAT_GALERI); if(!daftar.length){el.innerHTML='<div class="empty">'+(KAT_GALERI==="latihan"?"Belum ada foto latihan.":KAT_GALERI==="pertandingan"?"Belum ada foto pertandingan.":KAT_GALERI==="random"?"Belum ada foto random.":"Belum ada foto.")+'</div>'; return;} el.innerHTML=daftar.map(g=>{const fotos=(g.foto||[]).map(f=>'<button type="button" class="galeri-tombol" data-foto="'+esc(f.src)+'" data-alt="'+esc(f.keterangan||g.judul||"Foto")+'"><img class="galeri-foto" src="'+esc(f.src)+'" alt="'+esc(f.keterangan||g.judul||"Foto")+'" loading="lazy"></button>').join(""); return "<h3>"+esc(g.judul||"Galeri")+(g.tanggal?" · "+esc(fmtTanggal(g.tanggal)):"")+"</h3>"+'<div class="galeri-grid">'+fotos+"</div>";}).join("");}
+function renderGaleri(){const el=document.getElementById("daftarGaleri"); if(!el) return; const daftar=GALERI.filter(g=>KAT_GALERI==="semua"||g.kategori===KAT_GALERI); if(!daftar.length){el.innerHTML='<div class="empty">'+(KAT_GALERI==="latihan"?"Belum ada foto latihan.":KAT_GALERI==="pertandingan"?"Belum ada foto pertandingan.":KAT_GALERI==="random"?"Belum ada foto random.":"Belum ada foto.")+'</div>'; return;} let nFoto=0; el.innerHTML=daftar.map(g=>{const fotos=(g.foto||[]).map(f=>{const eager=nFoto<2; nFoto++; return '<button type="button" class="galeri-tombol" data-foto="'+esc(f.src)+'" data-alt="'+esc(f.keterangan||g.judul||"Foto")+'"><img class="galeri-foto" src="'+esc(f.src)+'" alt="'+esc(f.keterangan||g.judul||"Foto")+'" '+(eager?'loading="eager" fetchpriority="high"':'loading="lazy"')+' decoding="async"></button>';}).join(""); return "<h3>"+esc(g.judul||"Galeri")+(g.tanggal?" · "+esc(fmtTanggal(g.tanggal)):"")+"</h3>"+'<div class="galeri-grid">'+fotos+"</div>";}).join("");}
 function render(){
   document.getElementById("nama").textContent=DATA.nama_lingkaran||"UNFARI Petanque";
   document.getElementById("tagline").textContent=DATA.tagline||"";
@@ -795,7 +795,8 @@ function tutupMenuHp(){const d=document.getElementById("daftarMenuHp"),t=documen
 document.getElementById("lipatMenuHp").addEventListener("click",()=>{const d=document.getElementById("daftarMenuHp"),t=document.getElementById("lipatMenuHp"); const tutup=d.classList.toggle("tertutup"); t.setAttribute("aria-expanded",String(!tutup))});
 document.getElementById("daftarMenuHp").addEventListener("click",ev=>{if(ev.target.closest("button[data-tab]")) tutupMenuHp()});
 window.addEventListener("scroll",()=>{const d=document.getElementById("daftarMenuHp"); if(d&&!d.classList.contains("tertutup")) tutupMenuHp()},{passive:true});
-document.getElementById("cariEvent").addEventListener("input",ev=>renderEvents(ev.target.value));
+let cariTunda=null;
+document.getElementById("cariEvent").addEventListener("input",ev=>{const v=ev.target.value; clearTimeout(cariTunda); cariTunda=setTimeout(()=>renderEvents(v),150);});
 document.getElementById("filterChips").addEventListener("click",ev=>{const c=ev.target.closest("[data-filter]"); if(!c) return; FILTER=c.dataset.filter; document.querySelectorAll("#filterChips .chip").forEach(x=>x.classList.toggle("on",x===c)); renderEvents(document.getElementById("cariEvent").value)});
 document.getElementById("chipGaleri").addEventListener("click",ev=>{const c=ev.target.closest("[data-kat]"); if(!c) return; KAT_GALERI=c.dataset.kat; document.querySelectorAll("#chipGaleri .chip").forEach(x=>x.classList.toggle("on",x===c)); renderGaleri();});
 let DAFTAR_FOTO=[];
@@ -833,8 +834,8 @@ document.getElementById("loginForm").addEventListener("submit",async ev=>{ev.pre
 document.getElementById("temaBtn").addEventListener("click",()=>terapkanTema(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.goto)));
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});}
-(async()=>{const d=await loadJSON("data.json"); if(d) DATA=d; const j=await loadJSON("jadwal-eksternal.json"); if(j){META=j; EVENTS=j.event||[]} const g=await loadJSON("galeri.json"); if(g) GALERI=g;
-  const b=await loadJSON("biaya-per-event.json"); if(b){BIAYA_META=b; (b.perkiraan||[]).forEach(p=>BIAYA[p.event_id]=p)} const r=await loadJSON("rute-biaya.json"); if(r) BIAYA_META.rute=r; await pulihkanSesi(); const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni(); const bt=document.getElementById("buktiTanggal"); if(bt&&!bt.value) bt.value=tanggalHariIni(); render()})();
+(async()=>{const [d,j,g,b,r]=await Promise.all([loadJSON("data.json"),loadJSON("jadwal-eksternal.json"),loadJSON("galeri.json"),loadJSON("biaya-per-event.json"),loadJSON("rute-biaya.json")]); if(d) DATA=d; if(j){META=j; EVENTS=j.event||[]} if(g) GALERI=g;
+  if(b){BIAYA_META=b; (b.perkiraan||[]).forEach(p=>BIAYA[p.event_id]=p)} if(r) BIAYA_META.rute=r; await pulihkanSesi(); const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni(); const bt=document.getElementById("buktiTanggal"); if(bt&&!bt.value) bt.value=tanggalHariIni(); render()})();
 </script>
 <script>
 /* ===== AWAL BLOK GAME PETANQUE — tab Game: satu mesin aturan, tampilan 2D + 3D ===== */
@@ -1560,8 +1561,10 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.s
       var pmrem = new THREE.PMREMGenerator(renderer);
       if (THREE.RoomEnvironment) { try { scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture; } catch (e) {} }
       var camera = new THREE.PerspectiveCamera(55, 560 / 754, 0.1, 120);
-      camera.position.set(0, 3.4, -3.6);
-      camera.lookAt(0, 0.3, 8.5);
+      /* Kamera sedikit lebih tinggi dan menunduk agar lapangan mengisi
+         bingkai lebih penuh dan pepohonan latar tidak terlalu dominan. */
+      camera.position.set(0, 3.8, -3.6);
+      camera.lookAt(0, 0.3, 7.0);
       this.camera = camera;
       var hemi = new THREE.HemisphereLight(0xd8ecff, 0x8a7a5a, 0.55);
       scene.add(hemi);
@@ -2045,7 +2048,7 @@ var GM_THREE_URLS = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
 ];
-var gmState = { inited: false, game: null, view2d: null, view3d: null, activeView: '2d', viewPref: '3d', mode: 'point', threePromise: null, last: 0, panels: [] };
+var gmState = { inited: false, game: null, view2d: null, view3d: null, activeView: '2d', viewPref: '3d', mode: 'point', threePromise: null, last: 0, panels: [], rafId: null, dirty: false };
 
 function gmNotice(msg) {
   var n = document.getElementById('gm-notice');
@@ -2072,6 +2075,8 @@ function gmDots(left) {
 function gmRefresh() {
   var g = gmState.game;
   if (!g) return;
+  gmState.dirty = true;
+  if (gmState.inited && !gmState.rafId && typeof TAB_AKTIF !== 'undefined' && TAB_AKTIF === 'game' && !document.hidden) gmStartLoop();
   for (var pi = 0; pi < gmState.panels.length; pi++) {
     var el = gmState.panels[pi];
     el.scoreP.innerHTML = g.score.P + ' <small>/ 13</small>';
@@ -2205,6 +2210,7 @@ function gmTryInit3d() {
 }
 function gmShowView(which) {
   gmState.activeView = which;
+  gmState.dirty = true;
   document.getElementById('gm-st2d').classList.toggle('active', which === '2d');
   document.getElementById('gm-st3d').classList.toggle('active', which === '3d');
   document.getElementById('gm-view2d').setAttribute('aria-pressed', which === '2d' ? 'true' : 'false');
@@ -2226,20 +2232,32 @@ function gmSelectView(which) {
   }
   gmShowView('2d');
 }
+/* Loop game dijeda total saat tab Game tidak aktif atau halaman
+   disembunyikan, dan saat diam (tidak menggelinding/membidik) hanya
+   menggambar ulang satu frame bila ada perubahan — adegan yang diam
+   tidak perlu digambar 60x per detik. */
 function gmLoop(now) {
-  requestAnimationFrame(gmLoop);
-  if (typeof TAB_AKTIF === 'undefined' || TAB_AKTIF !== 'game') { gmState.last = now; return; }
+  if (typeof TAB_AKTIF === 'undefined' || TAB_AKTIF !== 'game' || document.hidden) { gmState.rafId = null; return; }
+  gmState.rafId = requestAnimationFrame(gmLoop);
   var g = gmState.game;
   if (!g) return;
   var dt = Math.min(0.05, Math.max(0, (now - gmState.last) / 1000));
   gmState.last = now;
+  var view = gmState.activeView === '2d' ? gmState.view2d : gmState.view3d;
+  var perlu = g.rolling || (view && view.aiming) || gmState.dirty;
   try {
-    g.step(dt);
-    if (gmState.activeView === '2d' && gmState.view2d) gmState.view2d.frame();
-    else if (gmState.activeView === '3d' && gmState.view3d) gmState.view3d.frame();
+    if (g.rolling) g.step(dt);
+    if (perlu && view) view.frame();
+    gmState.dirty = false;
   } catch (e) {
     gmNotice('Gambar game bermasalah: ' + (e && e.message || e));
   }
+}
+function gmStartLoop() {
+  if (gmState.rafId) return;
+  gmState.last = performance.now();
+  gmState.dirty = true;
+  gmState.rafId = requestAnimationFrame(gmLoop);
 }
 function gmInit() {
   var game = new Game({
@@ -2272,9 +2290,12 @@ function gmInit() {
   gmBindSliders('3d');
   document.getElementById('gm-view2d').addEventListener('click', function () { ensureAudio(); gmSelectView('2d'); });
   document.getElementById('gm-view3d').addEventListener('click', function () { ensureAudio(); gmSelectView('3d'); });
-  window.addEventListener('resize', function () { if (gmState.view3d) gmState.view3d.resize(); });
-  gmState.last = performance.now();
-  requestAnimationFrame(gmLoop);
+  window.addEventListener('resize', function () { if (gmState.view3d) gmState.view3d.resize(); gmState.dirty = true; });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (gmState.rafId) { cancelAnimationFrame(gmState.rafId); gmState.rafId = null; } }
+    else if (gmState.inited && typeof TAB_AKTIF !== 'undefined' && TAB_AKTIF === 'game') gmStartLoop();
+  });
+  gmStartLoop();
   gmRefresh();
   gmSelectView('3d');
 }
@@ -2284,6 +2305,7 @@ function bukaTabGame() {
     gmState.inited = true;
     try { gmInit(); } catch (e) { gmNotice('Game tidak bisa dimulai: ' + (e && e.message || e)); return; }
   }
+  gmStartLoop();
   if (gmState.view3d && gmState.activeView === '3d') {
     requestAnimationFrame(function () { try { gmState.view3d.resize(); } catch (e) {} });
   }
