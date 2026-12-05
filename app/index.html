@@ -256,6 +256,28 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
 .gm-notice{background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent-ink);border-radius:var(--r-card);padding:10px 14px;font-size:13px;margin:0 0 12px}
 .gm-notice.hidden{display:none}
 @media(max-width:480px){.gm-minimap canvas{width:74px;height:102px}}
+/* ===== GAME KE TENGAH (di dalam tab Game) ===== */
+.kt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.kt-chip{display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 9px;border:1px solid var(--border);border-radius:var(--r-pill);background:var(--soft)}
+.kt-chip.active{border-color:var(--primary);font-weight:700}
+.kt-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.kt-board-wrap{position:relative;width:100%;max-width:460px;aspect-ratio:1/1;background:#221f1b;border:3px solid #141210;border-radius:6px;overflow:hidden;margin:0 auto}
+.kt-board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr)}
+.kt-cell{border:1px solid #2c2823;background:#453f36;color:#fff;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;position:relative}
+.kt-cell.center{background:#c99a1b;color:#241a00;font-size:20px;font-weight:800}
+.kt-cell.path{outline:2px solid #7dd3fc;outline-offset:-2px}
+.kt-cell.moveable{background:#57503f}
+.kt-pawn{width:72%;height:72%;border-radius:50%;box-shadow:inset -3px -4px 6px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.35)}
+.kt-move-dot{width:26%;height:26%;border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.kt-walls{position:absolute;inset:0;pointer-events:none}
+.kt-wall{position:absolute;background:#ece5d3;border:1px solid #8a8272;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.kt-wall.preview{opacity:.75;border:2px dashed #fff;background:#86efac}
+.kt-wall.preview.bad{background:#fca5a5;border-color:#fff}
+.kt-status{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:var(--r-card);padding:10px 14px;font-size:14px;margin:12px 0;min-height:52px;display:flex;align-items:center;max-width:460px;margin-left:auto;margin-right:auto}
+.kt-controls{display:flex;flex-wrap:wrap;gap:8px;max-width:460px;margin:0 auto}
+.kt-controls .btn[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
+.kt-log{font-size:12px;color:var(--muted);margin:10px auto 0;line-height:1.5;max-width:460px}
+.kt-hint{font-size:13px;color:var(--muted);margin:10px auto 0;max-width:460px;line-height:1.5}
 /* ===== AKHIR GAME PETANQUE ===== */
 </style>
 </head>
@@ -437,6 +459,17 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
     <div id="daftarGaleri"></div></div>
   </section>
   <section id="tab-game" class="hidden">
+    <div class="gm-switcher" role="group" aria-label="Pilih game">
+      <button type="button" id="gm-pilih-petanque" aria-pressed="true">
+        <span class="t">Petanque</span>
+        <span class="s">Lapangan 15 m, lawan komputer, pertama sampai 13</span>
+      </button>
+      <button type="button" id="gm-pilih-tengah" aria-pressed="false">
+        <span class="t">Ke Tengah</span>
+        <span class="s">Papan 11×11, rebutan mahkota, lawan 3 komputer</span>
+      </button>
+    </div>
+    <div id="gm-petanque-wrap">
     <div class="card">
       <h2>Game Petanque</h2>
       <p>Main petanque lawan komputer, tanpa login. Lapangan penuh 15 meter, kokonet wajib 6–10 meter, tiap pemain punya 3 bosi per ronde, dan yang pertama sampai 13 poin menang. Giliran selalu milik tim yang bosinya sedang tidak paling dekat ke kokonet.</p>
@@ -567,6 +600,37 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
         </div>
         <p class="gm-hint"><b>Point:</b> tekan di lapangan, arahkan ke <b>titik jatuh</b> bosi, lalu lepas. Titik itu bukan titik berhenti — bosi melambung, mendarat di sana, lalu <b>menggelinding maju</b> sampai berhenti sendiri (garis putus-putus menunjukkan perkiraan titik berhentinya). Jadi bidiklah lebih pendek dari sasaran. <b>Shooting:</b> ganti mode ke Shooting lalu ketuk bosi musuh — bosimu meluncur cepat untuk mengenainya langsung. Tombol Lempar + penggeser juga bisa dipakai, mengikuti mode yang aktif. Keterangan kekuatan dan jarak muncul di pojok kiri bawah saat membidik, dan di akhir ronde garis ukur menunjukkan jarak tiap bosi ke kokonet.</p>
       </div>
+    </div>
+    </div>
+    <div id="gm-tengah-wrap" class="hidden">
+      <div class="card">
+        <h2>Ke Tengah</h2>
+        <p>Main tanpa login, lawan 3 komputer. Empat pion mulai dari tengah tiap sisi papan 11×11, dan yang pertama sampai ke mahkota di tengah menang. Tiap giliran hanya boleh satu: jalan 1 kotak, atau pasang 1 tembok sepanjang 2 kotak.</p>
+        <ol>
+          <li><b>Jalan:</b> ketuk kotak yang menyala di sebelah pionmu. Kalau berhadapan langsung dengan pion lain, kamu bisa melompatinya — atau lompat diagonal kalau di belakangnya ada tembok.</li>
+          <li><b>Tembok:</b> pilih tembok mendatar atau tegak, ketuk satu kotak untuk melihat pratinjaunya, lalu ketuk kotak yang sama lagi untuk memasang.</li>
+          <li>Tembok tidak boleh menumpuk, menyilang, atau menutup semua jalan siapa pun ke mahkota.</li>
+        </ol>
+      </div>
+      <div class="kt-chips" id="kt-chips"></div>
+      <div class="kt-board-wrap">
+        <div class="kt-board" id="kt-board"></div>
+        <div class="kt-walls" id="kt-walls"></div>
+      </div>
+      <p class="kt-status" id="kt-status" role="status"></p>
+      <div class="kt-controls">
+        <button type="button" class="btn" id="kt-btn-move" aria-pressed="true">Jalan</button>
+        <button type="button" class="btn" id="kt-btn-h" aria-pressed="false">Tembok mendatar</button>
+        <button type="button" class="btn" id="kt-btn-v" aria-pressed="false">Tembok tegak</button>
+        <button type="button" class="btn hidden" id="kt-btn-place">Pasang tembok</button>
+        <button type="button" class="btn hidden" id="kt-btn-cancel">Batal</button>
+      </div>
+      <div class="kt-controls" style="margin-top:8px">
+        <button type="button" class="btn" id="kt-btn-path">Lihat jalur terpendek</button>
+        <button type="button" class="btn" id="kt-btn-reset">Main lagi</button>
+      </div>
+      <p class="kt-log" id="kt-log"></p>
+      <p class="kt-hint">Cara pasang tembok: tembok muncul di bawah kotak yang diketuk (mendatar) atau di kanan kotak yang diketuk (tegak), sepanjang 2 kotak. Jarak ke mahkota tiap pemain tampil di atas papan.</p>
     </div>
   </section>
 </main>
@@ -2350,6 +2414,364 @@ function bukaTabGame() {
   }
 }
 window.bukaTabGame = bukaTabGame;
+'use strict';
+/* Blocade-like core logic: 11x11, 4 pawns, race to centre (5,5).
+   Turn: move 1 orthogonal step OR place one 2-segment wall.
+   A wall must never leave any pawn without a path to the centre.
+   Jump rule: face-to-face pawn may be jumped straight over, or
+   diagonally when a wall / edge sits directly behind it. */
+const N = 11, CR = 5, CC = 5;
+const DIRS = [{r:-1,c:0},{r:1,c:0},{r:0,c:-1},{r:0,c:1}];
+function inB(r,c){ return r>=0 && r<N && c>=0 && c<N; }
+function wallKey(w){ return w.orient+':'+w.gr+','+w.gc; }
+function parseWall(k){ const m=/^([HV]):(\d+),(\d+)$/.exec(k); return {orient:m[1],gr:+m[2],gc:+m[3]}; }
+function wallSet(list){ return new Set(list); }
+
+/* Is movement from a to b (adjacent) blocked by a wall? */
+function isBlocked(a,b,walls){
+  if(a.r===b.r){
+    const gc=Math.min(a.c,b.c);
+    const r=a.r;
+    // vertical wall at (gr,gc) covers rows gr,gr+1 on gap gc
+    return walls.has('V:'+(r-1)+','+gc) || walls.has('V:'+r+','+gc);
+  }
+  if(a.c===b.c){
+    const gr=Math.min(a.r,b.r);
+    const c=a.c;
+    return walls.has('H:'+gr+','+(c-1)) || walls.has('H:'+gr+','+c);
+  }
+  return true;
+}
+function bfs(start,walls){
+  const dist=Array.from({length:N},()=>Array(N).fill(Infinity));
+  const prev=Array.from({length:N},()=>Array(N).fill(null));
+  const q=[{r:start.r,c:start.c}]; dist[start.r][start.c]=0;
+  while(q.length){
+    const cur=q.shift();
+    for(const d of DIRS){
+      const nr=cur.r+d.r, nc=cur.c+d.c;
+      if(!inB(nr,nc)||dist[nr][nc]!==Infinity) continue;
+      if(isBlocked(cur,{r:nr,c:nc},walls)) continue;
+      dist[nr][nc]=dist[cur.r][cur.c]+1;
+      prev[nr][nc]=cur; q.push({r:nr,c:nc});
+    }
+  }
+  return {dist,prev};
+}
+function bfsDistance(start,walls){ return bfs(start,walls).dist[CR][CC]; }
+function bfsPath(start,walls){
+  const {dist,prev}=bfs(start,walls);
+  if(dist[CR][CC]===Infinity) return [];
+  const path=[]; let cur={r:CR,c:CC};
+  while(cur){ path.unshift(cur); cur=prev[cur.r][cur.c]; }
+  return path;
+}
+function legalMoves(pos,others,walls){
+  const occ=new Set(others.map(p=>p.r+','+p.c));
+  const out=[];
+  for(const d of DIRS){
+    const nr=pos.r+d.r, nc=pos.c+d.c;
+    if(!inB(nr,nc)||isBlocked(pos,{r:nr,c:nc},walls)) continue;
+    const key=nr+','+nc;
+    if(!occ.has(key)){ out.push({r:nr,c:nc}); continue; }
+    // occupied: straight jump
+    const br=nr+d.r, bc=nc+d.c;
+    let straight=false;
+    if(inB(br,bc)&&!isBlocked({r:nr,c:nc},{r:br,c:bc},walls)&&!occ.has(br+','+bc)){
+      out.push({r:br,c:bc}); straight=true;
+    }
+    if(!straight){
+      // diagonal jumps around the pawn
+      const perps = d.r!==0 ? [{r:0,c:-1},{r:0,c:1}] : [{r:-1,c:0},{r:1,c:0}];
+      for(const p of perps){
+        const dr=nr+p.r, dc=nc+p.c;
+        if(inB(dr,dc)&&!isBlocked({r:nr,c:nc},{r:dr,c:dc},walls)&&!occ.has(dr+','+dc)) out.push({r:dr,c:dc});
+      }
+    }
+  }
+  // de-duplicate
+  const seen=new Set(), uniq=[];
+  for(const m of out){ const k=m.r+','+m.c; if(!seen.has(k)){seen.add(k);uniq.push(m);} }
+  return uniq;
+}
+function wallReason(w,players,walls,wallsLeft){
+  if(wallsLeft<=0) return 'Tembokmu habis.';
+  if(w.gr<0||w.gr>9||w.gc<0||w.gc>9) return 'Posisi tembok di luar papan.';
+  const k=wallKey(w);
+  if(walls.has(k)) return 'Sudah ada tembok di situ.';
+  // overlap by one segment, same orientation
+  if(w.orient==='H'){
+    if(walls.has('H:'+w.gr+','+(w.gc-1))||walls.has('H:'+w.gr+','+(w.gc+1))) return 'Tembok menumpuk dengan tembok lain.';
+    if(walls.has('V:'+w.gr+','+w.gc)) return 'Tembok menyilang tembok lain.';
+  } else {
+    if(walls.has('V:'+(w.gr-1)+','+w.gc)||walls.has('V:'+(w.gr+1)+','+w.gc)) return 'Tembok menumpuk dengan tembok lain.';
+    if(walls.has('H:'+w.gr+','+w.gc)) return 'Tembok menyilang tembok lain.';
+  }
+  const next=new Set(walls); next.add(k);
+  for(const p of players){
+    if(bfsDistance({r:p.r,c:p.c},next)===Infinity) return 'Tembok itu menutup semua jalan '+p.name+' ke mahkota.';
+  }
+  return null;
+}
+function canPlaceWall(w,players,walls,wallsLeft){ return wallReason(w,players,walls,wallsLeft)===null; }
+
+function initialPlayers(){
+  return [
+    {id:0,name:'Kamu (Biru)',short:'Biru',color:'#3b82f6',r:10,c:5,walls:5,human:true},
+    {id:1,name:'Hijau',short:'Hijau',color:'#22c55e',r:0,c:5,walls:5,human:false},
+    {id:2,name:'Merah',short:'Merah',color:'#ef4444',r:5,c:0,walls:5,human:false},
+    {id:3,name:'Kuning',short:'Kuning',color:'#eab308',r:5,c:10,walls:5,human:false},
+  ];
+}
+function initialState(){
+  return {players:initialPlayers(),walls:[],turn:0,winner:null,seq:0,log:['Giliranmu. Jalan 1 kotak, atau pasang tembok.']};
+}
+function othersOf(players,idx){ return players.filter((_,i)=>i!==idx); }
+
+/* AI: follow the shortest-path gradient; place a wall only when it
+   clearly delays the leader without delaying itself much. */
+function aiChooseAction(state,idx){
+  const players=state.players, me=players[idx], walls=wallSet(state.walls);
+  const others=othersOf(players,idx);
+  const moves=legalMoves({r:me.r,c:me.c},others,walls);
+  const myDist=bfsDistance({r:me.r,c:me.c},walls);
+  let bestMove=null,bestDist=Infinity;
+  // deterministic order, shuffled slightly by move count for variety
+  for(const m of moves){
+    const d=bfsDistance(m,walls);
+    if(d<bestDist){bestDist=d;bestMove=m;}
+  }
+  if(bestMove && bestDist===0) return {type:'move',to:bestMove};
+  // leader = opponent closest to centre
+  let leader=null,leaderDist=Infinity;
+  players.forEach((p,i)=>{ if(i===idx) return; const d=bfsDistance({r:p.r,c:p.c},walls); if(d<leaderDist){leaderDist=d;leader=p;} });
+  let bestWall=null,bestScore=-Infinity,bestGain=0,bestCost=99;
+  if(me.walls>0){
+    /* Only walls that block an edge of the leader's shortest path can
+       delay the leader; evaluating all 200 walls every turn is wasteful
+       and makes the AI feel slow on a phone. */
+    const leaderPath=bfsPath({r:leader.r,c:leader.c},walls);
+    const candMap=new Map();
+    for(let i=0;i+1<leaderPath.length;i++){
+      const a=leaderPath[i], b=leaderPath[i+1];
+      if(a.c===b.c){ const gr=Math.min(a.r,b.r);
+        for(const gc of [a.c-1,a.c]) if(gc>=0&&gc<=9) candMap.set('H:'+gr+','+gc,{orient:'H',gr,gc});
+      } else { const gc=Math.min(a.c,b.c);
+        for(const gr of [a.r-1,a.r]) if(gr>=0&&gr<=9) candMap.set('V:'+gr+','+gc,{orient:'V',gr,gc});
+      }
+    }
+    const cands=[...candMap.values()];
+    // slight shuffle so equal walls do not always pick the same spot
+    for(let i=cands.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=cands[i];cands[i]=cands[j];cands[j]=t; }
+    for(const w of cands){
+      if(wallReason(w,players,walls,me.walls)) continue;
+      const next=new Set(walls); next.add(wallKey(w));
+      const afterLeader=bfsDistance({r:leader.r,c:leader.c},next);
+      const afterMe=bfsDistance({r:me.r,c:me.c},next);
+      const gain=afterLeader-leaderDist, cost=afterMe-myDist;
+      const score=gain*3-cost*2-(afterMe>myDist&&afterMe>=bestDist?1:0);
+      if(score>bestScore){bestScore=score;bestWall=w;bestGain=gain;bestCost=cost;}
+    }
+  }
+  const leaderClose=leaderDist<=4;
+  if(bestWall && bestGain>=2 && bestCost<=1 && (leaderClose||bestGain>=4)){
+    return {type:'wall',wall:bestWall};
+  }
+  if(bestWall && bestGain>=3 && bestCost===0 && leaderDist<=6){
+    return {type:'wall',wall:bestWall};
+  }
+  if(bestMove) return {type:'move',to:bestMove};
+  return {type:'pass'};
+}
+function applyAction(state,idx,action){
+  const p=state.players[idx];
+  if(action.type==='move'){
+    p.r=action.to.r; p.c=action.to.c;
+    if(p.r===CR&&p.c===CC) state.winner=p.id;
+  } else if(action.type==='wall'){
+    state.walls.push(wallKey(action.wall)); p.walls--;
+  }
+  return state;
+}
+const BlocadeCore={N,CR,CC,DIRS,inB,wallKey,parseWall,wallSet,isBlocked,bfs,bfsDistance,bfsPath,legalMoves,wallReason,canPlaceWall,initialPlayers,initialState,othersOf,aiChooseAction,applyAction};
+/* ===== AWAL GAME KE TENGAH — satu mesin aturan, tanpa login ===== */
+(function(){
+  var C = BlocadeCore;
+  var HUMAN = 0;
+  var S = C.initialState();
+  var UI = { mode:'move', preview:null, busy:false, showPath:false, gen:0, previewMsg:'' };
+  var ktInited = false;
+  function wallsSet(){ return C.wallSet(S.walls); }
+  function current(){ return S.players[S.turn]; }
+  function pushLog(t){ S.log.unshift(t); S.log=S.log.slice(0,5); }
+  function escKt(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function ktWallDiv(w,cls){
+    var pct=100/11;
+    if(w.orient==='H'){
+      return '<div class="'+cls+'" style="top:calc('+((w.gr+1)*pct)+'% - 4px);left:'+(w.gc*pct)+'%;width:'+(2*pct)+'%;height:8px"></div>';
+    }
+    return '<div class="'+cls+'" style="left:calc('+((w.gc+1)*pct)+'% - 4px);top:'+(w.gr*pct)+'%;height:'+(2*pct)+'%;width:8px"></div>';
+  }
+  function ktRender(){
+    var walls=wallsSet();
+    var chipsEl=document.getElementById('kt-chips');
+    var boardEl=document.getElementById('kt-board');
+    var wallsEl=document.getElementById('kt-walls');
+    var statusEl=document.getElementById('kt-status');
+    var logEl=document.getElementById('kt-log');
+    if(!chipsEl||!boardEl) return;
+    var chips='';
+    S.players.forEach(function(p,i){
+      var d=C.bfsDistance({r:p.r,c:p.c},walls);
+      var dTxt=(d===Infinity?'—':d+' langkah');
+      chips+='<span class="kt-chip'+(S.turn===i&&S.winner===null?' active':'')+'"><span class="kt-dot" style="background:'+p.color+'"></span>'+escKt(p.short)+' · tembok '+p.walls+' · '+dTxt+(S.turn===i&&S.winner===null?' · giliran':'')+'</span>';
+    });
+    chipsEl.innerHTML=chips;
+    var pathKeys={};
+    if(UI.showPath && S.winner===null){
+      C.bfsPath({r:S.players[HUMAN].r,c:S.players[HUMAN].c},walls).forEach(function(cell){ pathKeys[cell.r+','+cell.c]=true; });
+    }
+    var moves=[];
+    var humanTurn=S.winner===null && !UI.busy && S.turn===HUMAN;
+    if(humanTurn && UI.mode==='move'){
+      moves=C.legalMoves({r:S.players[HUMAN].r,c:S.players[HUMAN].c},C.othersOf(S.players,HUMAN),walls);
+    }
+    var moveKeys={}; moves.forEach(function(m){ moveKeys[m.r+','+m.c]=true; });
+    var html='';
+    for(var r=0;r<11;r++) for(var c=0;c<11;c++){
+      var cls='kt-cell', inner='';
+      if(r===5&&c===5) cls+=' center';
+      if(pathKeys[r+','+c]) cls+=' path';
+      if(moveKeys[r+','+c]) cls+=' moveable';
+      var pawn=null;
+      S.players.forEach(function(p){ if(p.r===r&&p.c===c) pawn=p; });
+      if(r===5&&c===5) inner='&#9819;';
+      if(pawn) inner='<span class="kt-pawn" style="background:'+pawn.color+'"></span>';
+      else if(moveKeys[r+','+c]) inner='<span class="kt-move-dot"></span>';
+      html+='<button type="button" class="'+cls+'" data-r="'+r+'" data-c="'+c+'" aria-label="Kotak baris '+(r+1)+' kolom '+(c+1)+'">'+inner+'</button>';
+    }
+    boardEl.innerHTML=html;
+    var whtml='';
+    S.walls.forEach(function(k){ whtml+=ktWallDiv(C.parseWall(k),'kt-wall'); });
+    if(UI.preview){
+      var reason=C.wallReason(UI.preview,S.players,walls,S.players[HUMAN].walls);
+      whtml+=ktWallDiv(UI.preview,'kt-wall preview'+(reason?' bad':''));
+    }
+    wallsEl.innerHTML=whtml;
+    if(S.winner!==null && S.winner!==undefined){
+      var w=S.players[S.winner];
+      statusEl.textContent=(w.human?'Kamu menang! Kamu sampai di mahkota duluan.':w.name+' menang. Dia sampai di mahkota duluan.')+' Tekan “Main lagi” untuk ronde baru.';
+    } else if(UI.busy){
+      statusEl.textContent='Komputer sedang berpikir…';
+    } else if(S.turn===HUMAN){
+      if(UI.previewMsg) statusEl.textContent=UI.previewMsg;
+      else if(UI.mode==='move') statusEl.textContent='Giliranmu. Ketuk kotak putih yang menyala untuk jalan 1 langkah, atau pilih mode tembok.';
+      else statusEl.textContent=UI.preview?'Pratinjau tembok sudah tampil. Ketuk kotak yang sama lagi atau “Pasang tembok”.':'Mode tembok: ketuk satu kotak untuk melihat pratinjau tembok.';
+    } else {
+      statusEl.textContent='Giliran '+current().name+' (komputer)…';
+    }
+    logEl.textContent=S.log.join(' · ');
+    document.getElementById('kt-btn-move').setAttribute('aria-pressed', UI.mode==='move' ? 'true' : 'false');
+    document.getElementById('kt-btn-h').setAttribute('aria-pressed', UI.mode==='wallH' ? 'true' : 'false');
+    document.getElementById('kt-btn-v').setAttribute('aria-pressed', UI.mode==='wallV' ? 'true' : 'false');
+    document.getElementById('kt-btn-h').disabled=!humanTurn||S.players[HUMAN].walls<=0;
+    document.getElementById('kt-btn-v').disabled=!humanTurn||S.players[HUMAN].walls<=0;
+    document.getElementById('kt-btn-move').disabled=!humanTurn;
+    document.getElementById('kt-btn-place').classList.toggle('hidden', !UI.preview);
+    document.getElementById('kt-btn-cancel').classList.toggle('hidden', !UI.preview);
+    document.getElementById('kt-btn-path').textContent=UI.showPath?'Sembunyikan jalur':'Lihat jalur terpendek';
+  }
+  function ktAdvance(){ S.turn=(S.turn+1)%S.players.length; }
+  function ktAfterHuman(){
+    ktRender();
+    if(S.winner!==null&&S.winner!==undefined) return;
+    ktAdvance();
+    ktRunAI();
+  }
+  function ktRunAI(){
+    UI.busy=true; ktRender();
+    var gen=UI.gen;
+    function step(){
+      if(gen!==UI.gen) return;
+      if(S.winner!==null&&S.winner!==undefined){ UI.busy=false; ktRender(); return; }
+      if(S.turn===HUMAN){ UI.busy=false; ktRender(); return; }
+      var idx=S.turn, p=S.players[idx];
+      var act=C.aiChooseAction(S,idx);
+      if(act.type==='wall'){ C.applyAction(S,idx,act); pushLog(p.name+' pasang tembok.'); }
+      else if(act.type==='move'){ C.applyAction(S,idx,act); pushLog(p.name+' bergerak.'); }
+      if(S.winner!==null&&S.winner!==undefined){ UI.busy=false; ktRender(); return; }
+      ktAdvance();
+      ktRender();
+      if(S.turn!==HUMAN) setTimeout(step,650);
+      else { UI.busy=false; ktRender(); }
+    }
+    setTimeout(step,650);
+  }
+  function ktConfirmWall(){
+    if(!UI.preview) return;
+    var reason=C.wallReason(UI.preview,S.players,wallsSet(),S.players[HUMAN].walls);
+    if(reason){ UI.previewMsg=reason; ktRender(); return; }
+    var w=UI.preview;
+    C.applyAction(S,HUMAN,{type:'wall',wall:w});
+    pushLog('Kamu pasang tembok.');
+    UI.preview=null; UI.previewMsg=''; UI.mode='move';
+    ktAfterHuman();
+  }
+  function ktInit(){
+    if(ktInited) return;
+    ktInited=true;
+    document.getElementById('kt-board').addEventListener('click',function(ev){
+      var btn=ev.target.closest?ev.target.closest('.kt-cell'):null;
+      if(!btn) return;
+      if(S.winner!==null&&S.winner!==undefined) return;
+      if(UI.busy||S.turn!==HUMAN) return;
+      var r=+btn.getAttribute('data-r'), c=+btn.getAttribute('data-c');
+      if(UI.mode==='move'){
+        var moves=C.legalMoves({r:S.players[HUMAN].r,c:S.players[HUMAN].c},C.othersOf(S.players,HUMAN),wallsSet());
+        var hit=null; moves.forEach(function(m){ if(m.r===r&&m.c===c) hit=m; });
+        if(!hit){ UI.previewMsg='Kotak itu bukan langkah yang sah dari posisimu.'; ktRender(); return; }
+        UI.previewMsg='';
+        C.applyAction(S,HUMAN,{type:'move',to:hit});
+        pushLog('Kamu bergerak.');
+        ktAfterHuman();
+        return;
+      }
+      var orient=UI.mode==='wallH'?'H':'V';
+      var cand={orient:orient,gr:Math.min(r,9),gc:Math.min(c,9)};
+      if(UI.preview && C.wallKey(UI.preview)===C.wallKey(cand)){ ktConfirmWall(); return; }
+      UI.preview=cand;
+      var reason=C.wallReason(cand,S.players,wallsSet(),S.players[HUMAN].walls);
+      UI.previewMsg=reason?reason:'Pratinjau tembok tampil. Ketuk kotak yang sama lagi untuk memasang.';
+      ktRender();
+    });
+    document.getElementById('kt-btn-move').addEventListener('click',function(){ UI.mode='move'; UI.preview=null; UI.previewMsg=''; ktRender(); });
+    document.getElementById('kt-btn-h').addEventListener('click',function(){ UI.mode='wallH'; UI.preview=null; UI.previewMsg=''; ktRender(); });
+    document.getElementById('kt-btn-v').addEventListener('click',function(){ UI.mode='wallV'; UI.preview=null; UI.previewMsg=''; ktRender(); });
+    document.getElementById('kt-btn-place').addEventListener('click',ktConfirmWall);
+    document.getElementById('kt-btn-cancel').addEventListener('click',function(){ UI.preview=null; UI.previewMsg=''; ktRender(); });
+    document.getElementById('kt-btn-path').addEventListener('click',function(){ UI.showPath=!UI.showPath; ktRender(); });
+    document.getElementById('kt-btn-reset').addEventListener('click',function(){
+      S=C.initialState(); UI.preview=null; UI.previewMsg=''; UI.mode='move'; UI.showPath=false; UI.busy=false; UI.gen++; ktRender();
+    });
+    ktRender();
+  }
+  function ktPilih(which){
+    var pet=document.getElementById('gm-petanque-wrap');
+    var tengah=document.getElementById('gm-tengah-wrap');
+    var bPet=document.getElementById('gm-pilih-petanque');
+    var bTengah=document.getElementById('gm-pilih-tengah');
+    if(!pet||!tengah) return;
+    pet.classList.toggle('hidden', which!=='petanque');
+    tengah.classList.toggle('hidden', which!=='tengah');
+    bPet.setAttribute('aria-pressed', which==='petanque' ? 'true' : 'false');
+    bTengah.setAttribute('aria-pressed', which==='tengah' ? 'true' : 'false');
+    if(which==='tengah') ktInit();
+    else if(typeof gmState!=='undefined' && gmState.inited && typeof gmStartLoop==='function') gmStartLoop();
+  }
+  document.getElementById('gm-pilih-petanque').addEventListener('click',function(){ ktPilih('petanque'); });
+  document.getElementById('gm-pilih-tengah').addEventListener('click',function(){ ktPilih('tengah'); });
+})();
+
 })();
 /* ===== AKHIR BLOK GAME PETANQUE ===== */
 </script>
