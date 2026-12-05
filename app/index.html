@@ -92,12 +92,6 @@ main{padding:0}
 .jadwal-terdekat p{margin:0;font-size:15px}
 .jadwal-terdekat p+p{margin-top:8px}
 .jadwal-terdekat .empty{background:transparent;border:0;padding:0;color:rgba(255,255,255,.85)}
-.foto-pilihan{margin:0}
-.foto-pilihan button{padding:0;border:0;background:none;cursor:pointer;display:block;width:100%}
-.foto-pilihan img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:var(--r-card);display:block;background:rgba(255,255,255,.08)}
-.foto-pilihan button:active img{transform:scale(.99)}
-.foto-pilihan figcaption{margin-top:8px;font-size:13px;color:rgba(255,255,255,.72)}
-.foto-pilihan figcaption b{color:#fff}
 @media(max-width:480px){.stat b{font-size:20px}.stat div{padding:12px 6px}.card.dark h2{font-size:17px}}
 h2{margin:0 0 var(--sp2);font-size:16px;font-weight:700;letter-spacing:-.2px}
 h3{margin:var(--sp4) 0 6px;font-size:14px;font-weight:700}
@@ -331,8 +325,6 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
       <div id="jadwalTerdekat" class="jadwal-terdekat"></div>
       <h3>Kabar kampus</h3>
       <div id="prestasi"></div>
-      <h3>Foto pilihan</h3>
-      <figure class="foto-pilihan" id="fotoPilihan"></figure>
     </div>
   </section>
 
@@ -779,13 +771,6 @@ function teksHitungMundur(ms){
 function perbaruiHitungMundur(){const el=document.getElementById("hitungMundur"); if(!el) return; const t=teksHitungMundur(Date.now()); if(el.textContent!==t) el.textContent=t;}
 let HITUNG_MUNDUR_JALAN=false;
 function jalankanHitungMundur(){if(HITUNG_MUNDUR_JALAN) return; HITUNG_MUNDUR_JALAN=true; perbaruiHitungMundur(); setInterval(()=>{if(!document.hidden) perbaruiHitungMundur();},30000);}
-function isiFotoPilihan(){
-  const el=document.getElementById("fotoPilihan"); if(!el) return;
-  const grup=(GALERI||[]).find(g=>(g.foto||[]).length);
-  if(!grup){el.innerHTML='<figcaption>Belum ada foto galeri.</figcaption>'; return;}
-  const f=grup.foto[0], alt=f.keterangan||grup.judul||"Foto";
-  el.innerHTML='<button type="button" data-foto-pilihan="'+esc(f.src)+'" data-alt-pilihan="'+esc(alt)+'" aria-label="Lihat foto '+esc(alt)+' ukuran penuh"><img src="'+esc(f.src)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async"></button><figcaption><b>'+esc(grup.judul||"Galeri")+'</b></figcaption>';
-}
 function render(){
   document.getElementById("nama").textContent=DATA.nama_lingkaran||"UNFARI Petanque";
   document.getElementById("tagline").textContent=DATA.tagline||"";
@@ -797,7 +782,6 @@ function render(){
   const internal=DATA.jadwal_internal||[];
   document.getElementById("jadwalTerdekat").innerHTML=internal.length?internal.map(e=>`<p><b>${esc(e.nama||"Latihan")}</b><br>${esc(e.tanggal||"")} ${esc(e.jam||"")}${e.tempat?`<br>${esc(e.tempat)}`:""}</p>`).join(""):'<div class="empty">Belum ada jadwal latihan internal. Pengurus mengisinya di <code>data.json</code>.</div>';
   perbaruiHitungMundur();
-  isiFotoPilihan();
   document.getElementById("jadwalInternal").innerHTML=internal.length?internal.map((e,i)=>{const pengurus=!!(SESI&&SESI.peran==="pengurus"); const saya=sudahIkut(i); const ikut=(e.peserta||[]).length+(saya?1:0); const kuota=e.kuota||0; const pct=kuota?Math.min(100,Math.round(ikut/kuota*100)):0; return `<div class="row-item jadwal-item"><div><b>${esc(e.nama||"Latihan")}</b><br>${esc(e.tanggal||"")} ${esc(e.jam||"")}${e.tempat?`<br>${esc(e.tempat)}`:""}${e.catatan?`<br><span class="muted">${esc(e.catatan)}</span>`:""}<br><span class="muted" id="ikut-info-${i}">Kuota: ${esc(e.kuota??"—")} · Ikut: ${ikut}</span>${kuota?`<div class="progress" aria-hidden="true"><span id="ikut-bar-${i}" style="width:${pct}%"></span></div>`:""}<br><span class="muted" id="ikut-nama-${i}">${saya?"Kamu ikut (tersimpan di perangkat ini).":"Kamu belum menandai ikut."}</span>${SESI?"":`<br><span class="muted">Masuk sebagai anggota untuk melihat siapa saja yang ikut.</span>`}</div><div class="jadwal-tombol"><button class="btn" type="button" data-ikut="${i}" data-jadwal="internal-${i}">${saya?"Batal ikut":"Saya ikut"}</button>${pengurus?`<button class="btn" type="button" data-absen="internal-${i}" data-absen-tanggal="">Catat absen</button>`:""}</div></div>${pengurus?`<div class="absen-panel hidden" id="absen-panel-internal-${i}"></div>`:""}`}).join(""):'<div class="empty">Belum ada jadwal latihan internal.</div>';
   const adalahPengurus=!!(SESI&&SESI.peran==="pengurus");
   const formDadakan=document.getElementById("cardDadakanForm"); if(formDadakan) formDadakan.classList.toggle("hidden",!adalahPengurus);
@@ -863,7 +847,6 @@ function bukaFoto(src,alt,daftar,idx){DAFTAR_FOTO=(daftar&&daftar.length?daftar:
 function tutupFotoLangsung(){const w=document.getElementById("lihatFoto"); if(!w) return; FOTO_RIWAYAT=false; TERAKHIR_TUTUP=Date.now(); w.classList.add("hidden"); const g=document.getElementById("gambarPenuh"); if(g) g.removeAttribute("src"); document.body.style.overflow="";}
 function tutupFoto(){if(FOTO_RIWAYAT){FOTO_RIWAYAT=false; try{if(history.state&&history.state.lihatFoto){history.back(); return;}}catch(e){}} tutupFotoLangsung();}
 document.getElementById("daftarGaleri").addEventListener("click",ev=>{if(Date.now()-TERAKHIR_TUTUP<400) return; const b=ev.target.closest("[data-foto]"); if(!b) return; const semua=[...document.querySelectorAll("#daftarGaleri [data-foto]")]; const daftar=semua.map(x=>({src:x.dataset.foto,alt:x.dataset.alt})); bukaFoto(b.dataset.foto,b.dataset.alt,daftar,semua.indexOf(b));});
-document.getElementById("fotoPilihan").addEventListener("click",ev=>{const b=ev.target.closest("[data-foto-pilihan]"); if(!b) return; const daftar=[]; (GALERI||[]).forEach(g=>(g.foto||[]).forEach(f=>daftar.push({src:f.src,alt:f.keterangan||g.judul||"Foto"}))); if(!daftar.length) return; bukaFoto(b.dataset.fotoPilihan,b.dataset.altPilihan,daftar,0);});
 function diLuarFoto(x,y){const g=document.getElementById("gambarPenuh"); if(!g) return true; const r=g.getBoundingClientRect(); const nw=g.naturalWidth||0,nh=g.naturalHeight||0; if(!nw||!nh) return false; const s=Math.min(r.width/nw,r.height/nh); const lw=nw*s,lh=nh*s; const kiri=r.left+(r.width-lw)/2,atas=r.top+(r.height-lh)/2; return x<kiri||x>kiri+lw||y<atas||y>atas+lh;}
 document.getElementById("lihatFoto").addEventListener("click",ev=>{if(diLuarFoto(ev.clientX,ev.clientY)) tutupFoto();});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape") tutupFoto();});
