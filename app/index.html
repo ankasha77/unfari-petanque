@@ -475,7 +475,7 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
       <p>Main petanque lawan komputer, tanpa login. Lapangan penuh 15 meter, kokonet wajib 6–10 meter, tiap pemain punya 3 bosi per ronde, dan yang pertama sampai 13 poin menang. Giliran selalu milik tim yang bosinya sedang tidak paling dekat ke kokonet.</p>
       <ol>
         <li><b>Point:</b> tekan dan geser di lapangan untuk menentukan titik jatuh — bosi melambung, mendarat, lalu menggelinding. Bidik lebih pendek dari sasaran.</li>
-        <li><b>Shooting:</b> ketuk bosi musuh untuk menembaknya langsung dan menyingkirkannya.</li>
+        <li><b>Shooting:</b> tekan bosi musuh untuk membidik, geser untuk memilih titik kena kiri/tengah/kanan, lepas untuk menembak — kena tengah lurus ke depan, kena tepi memantulkan target ke samping.</li>
         <li>Bosi yang keluar melewati garis pinggir otomatis out dan tidak dihitung. Kalau kokonet terpental keluar, ronde diulang.</li>
       </ol>
     </div>
@@ -543,7 +543,7 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
             <button type="button" class="btn gm-ghost" data-gm="resetBtn">Ulangi Pertandingan</button>
           </div>
         </div>
-        <p class="gm-hint"><b>Point:</b> tekan dan geser di lapangan — <b>garis lintasan melengkung</b>, cincin titik jatuh, dan perkiraan titik berhenti tampil sebelum kamu melepas, dan keterangan di pojok kiri bawah menunjukkan kekuatan serta jaraknya. Lepas untuk melempar: bosi melambung, mendarat di titik jatuh, lalu menggelinding maju. <b>Shooting:</b> ganti mode ke Shooting lalu ketuk bosi musuh — bosimu meluncur datar dan keras untuk menyingkirkannya. Di akhir ronde muncul <b>garis ukur</b> dari kokonet ke tiap bosi. Peta lapangan di pojok kanan atas membantu membaca posisi semua bosi.</p>
+        <p class="gm-hint"><b>Point:</b> tekan dan geser di lapangan — <b>garis lintasan melengkung</b>, cincin titik jatuh, dan perkiraan titik berhenti tampil sebelum kamu melepas, dan keterangan di pojok kiri bawah menunjukkan kekuatan serta jaraknya. Lepas untuk melempar: bosi melambung, mendarat di titik jatuh, lalu menggelinding maju. <b>Shooting:</b> ganti mode ke Shooting lalu tekan bosi musuh untuk membidik — geser untuk memilih titik kena kiri, tengah, atau kanan: kena tengah lurus ke depan, kena tepi memantulkan target ke samping — lalu lepas untuk menembak. Di akhir ronde muncul <b>garis ukur</b> dari kokonet ke tiap bosi. Peta lapangan di pojok kanan atas membantu membaca posisi semua bosi.</p>
       </div>
     </div>
     <div class="gm-station" id="gm-st2d" aria-label="Game petanque 2D">
@@ -598,7 +598,7 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
             <button type="button" class="btn gm-ghost" data-gm="resetBtn">Ulangi Pertandingan</button>
           </div>
         </div>
-        <p class="gm-hint"><b>Point:</b> tekan di lapangan, arahkan ke <b>titik jatuh</b> bosi, lalu lepas. Titik itu bukan titik berhenti — bosi melambung, mendarat di sana, lalu <b>menggelinding maju</b> sampai berhenti sendiri (garis putus-putus menunjukkan perkiraan titik berhentinya). Jadi bidiklah lebih pendek dari sasaran. <b>Shooting:</b> ganti mode ke Shooting lalu ketuk bosi musuh — bosimu meluncur cepat untuk mengenainya langsung. Tombol Lempar + penggeser juga bisa dipakai, mengikuti mode yang aktif. Keterangan kekuatan dan jarak muncul di pojok kiri bawah saat membidik, dan di akhir ronde garis ukur menunjukkan jarak tiap bosi ke kokonet.</p>
+        <p class="gm-hint"><b>Point:</b> tekan di lapangan, arahkan ke <b>titik jatuh</b> bosi, lalu lepas. Titik itu bukan titik berhenti — bosi melambung, mendarat di sana, lalu <b>menggelinding maju</b> sampai berhenti sendiri (garis putus-putus menunjukkan perkiraan titik berhentinya). Jadi bidiklah lebih pendek dari sasaran. <b>Shooting:</b> ganti mode ke Shooting lalu tekan bosi musuh untuk membidik — geser untuk memilih titik kena kiri, tengah, atau kanan: kena tengah lurus ke depan, kena tepi memantulkan target ke samping — lalu lepas untuk menembak. Tombol Lempar + penggeser juga bisa dipakai, mengikuti mode yang aktif. Keterangan kekuatan dan jarak muncul di pojok kiri bawah saat membidik, dan di akhir ronde garis ukur menunjukkan jarak tiap bosi ke kokonet.</p>
       </div>
     </div>
     </div>
@@ -975,6 +975,32 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
     function dist(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); }
     function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
+    /* SHOOTING 3 ZONA — arah pantulan dari offset titik kena.
+       offset ∈ [-1,1]: 0 = tengah, +1 = tepi kanan bosi target (dari sisi
+       pelempar), -1 = tepi kiri. Bosi penembak meluncur sepanjang garis
+       yang bergeser lateral sejauh lat dari pusat target; saat bersentuhan,
+       garis pusat-pusat miring sebesar asin(lat / 2R) dari arah tembakan,
+       sehingga target terpental ke sisi berlawanan dan penembak ke sisi
+       arah bidikan. |offset| < 0,25 dibaca sebagai kena tengah. */
+    function shootSide(dirx, diry) { return { x: diry, y: -dirx }; }
+    function shootDeflect(dirx, diry, offset) {
+      var off = clamp(offset || 0, -1, 1);
+      var s = shootSide(dirx, diry);
+      var lat = off * BOULE_R * 2 * 0.9;
+      var L = Math.sqrt(Math.max(0.05, 4 * BOULE_R * BOULE_R - lat * lat));
+      return { nx: (dirx * L - s.x * lat) / (2 * BOULE_R), ny: (diry * L - s.y * lat) / (2 * BOULE_R), lat: lat };
+    }
+    /* Offset titik kena dari posisi pointer (koordinat lapangan) relatif
+       terhadap bosi target: proyeksi lateral pada sumbu tegak lurus arah
+       tembakan, dibagi jari-jari bosi, dijepit ke [-1, 1]. */
+    function shootAimOffset(tx, ty, px, py) {
+      var dx = tx - COURT.launchX, dy = ty - COURT.launchY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.01) return 0;
+      var s = shootSide(dx / d, dy / d);
+      return clamp(((px - tx) * s.x + (py - ty) * s.y) / BOULE_R, -1, 1);
+    }
+
     function Game(hooks) {
       this.hooks = hooks || {};
       this.aiTimer = null;
@@ -999,6 +1025,7 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       this.rolling = false;
       this.aimTarget = null;
       this.lastThrower = null;
+      this.lastShot = null;
       this.jackRetryDist = null; // angka = jarak terukur; -1 = kokonet keluar garis
       if (this.turn === 'C') this.scheduleAI();
     };
@@ -1057,21 +1084,29 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       this.beginRoll();
       return true;
     };
-    /* SHOOTING: (tx, ty) adalah posisi bosi musuh yang ditarget. Bosi meluncur
-       rendah dan cepat, tiba di target dengan tenaga besar untuk menyingkirkannya. */
-    Game.prototype.throwShoot = function (tx, ty) {
+    /* SHOOTING: (tx, ty) adalah posisi bosi musuh yang ditarget, offset ∈
+       [-1,1] adalah titik kena melintasi lebar bosi (0 = tengah, +1 = tepi
+       kanan dari sisi pelempar). Bosi meluncur rendah dan cepat, mendarat
+       sedikit sebelum titik kontak yang bergeser lateral sesuai offset,
+       lalu menghantam target; arah pantulan muncul dari geometri tabrakan
+       yang sudah ada (garis pusat-pusat miring saat kena tepi). */
+    Game.prototype.throwShoot = function (tx, ty, offset) {
       if (this.phase === 'jack') return this.throwToward(tx, ty, 0);
       if (this.phase !== 'play' || this.left[this.turn] <= 0) return false;
       var dx = tx - COURT.launchX, dy = ty - COURT.launchY;
       var d = Math.sqrt(dx * dx + dy * dy);
       if (d < 0.4) return false;
-      // mendarat sedikit sebelum target, lalu menghantamnya sambil menggelinding cepat
-      var lx = tx - dx / d * BOULE_R * 1.45, ly = ty - dy / d * BOULE_R * 1.45;
+      var off = clamp(offset || 0, -1, 1);
+      var dirx = dx / d, diry = dy / d;
+      var s = shootSide(dirx, diry);
+      var lat = off * BOULE_R * 2 * 0.9;
+      var lx = tx + s.x * lat - dirx * BOULE_R * 1.45, ly = ty + s.y * lat - diry * BOULE_R * 1.45;
       var body = { kind: 'boule', owner: this.turn, x: COURT.launchX, y: COURT.launchY, vx: 0, vy: 0, r: BOULE_R, m: 1, z: 0, out: false,
-        fly: { x0: COURT.launchX, y0: COURT.launchY, x1: lx, y1: ly, t: 0, T: clamp(d / 11, 0.3, 1.3), hh: 0.16, roll: 4.6, dirx: dx / d, diry: dy / d } };
+        fly: { x0: COURT.launchX, y0: COURT.launchY, x1: lx, y1: ly, t: 0, T: clamp(d / 11, 0.3, 1.3), hh: 0.16, roll: 4.6, dirx: dirx, diry: diry } };
       this.boules.push(body);
       this.left[this.turn] -= 1;
       this.lastThrower = this.turn;
+      this.lastShot = { kind: 'shoot', tx: tx, ty: ty, offset: off };
       this.beginRoll();
       return true;
     };
@@ -1270,7 +1305,27 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
           if (bd === null || d < bd) { bd = d; target = this.boules[i]; }
         }
         if (target) {
-          this.throwShoot(target.x + gauss() * 0.05, target.y + gauss() * 0.05);
+          var ntx = target.x + gauss() * 0.05, nty = target.y + gauss() * 0.05;
+          // Offset komputer: tengah (usaha menggantikan tempat target)
+          // sebagai bawaan. Tepi hanya bila target menjaga kokonet dari
+          // sisi dekat — menggesernya ke samping lebih menguntungkan
+          // daripada menembak lurus ke arah kokonet (risiko mengenai
+          // kokonet). Sisi tepi dipilih yang pantulannya menjauhkan
+          // target paling jauh dari kokonet.
+          var off = gauss() * 0.05;
+          var adx = ntx - COURT.launchX, ady = nty - COURT.launchY;
+          var ad = Math.sqrt(adx * adx + ady * ady) || 1;
+          var beyond = (jx2 - ntx) * (adx / ad) + (jy2 - nty) * (ady / ad);
+          if (bd < 0.45 && beyond > 0) {
+            var bestOff = 0.85, bestD = -1;
+            [-0.85, 0.85].forEach(function (cand) {
+              var pr = shootDeflect(adx / ad, ady / ad, cand);
+              var dd = dist(ntx + pr.nx * 1.0, nty + pr.ny * 1.0, jx2, jy2);
+              if (dd > bestD) { bestD = dd; bestOff = cand; }
+            });
+            off = bestOff + gauss() * 0.05;
+          }
+          this.throwShoot(ntx, nty, off);
           return;
         }
       }
@@ -1335,14 +1390,21 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
 /* ===== AKHIR MESIN GAME ===== */
 /* Teks chip bidikan (pojok kiri bawah lapangan): kekuatan + jarak saat
        pemain menekan dan menggeser, sebelum lemparan dilepas. */
-    function aimChipText(g, mode, t) {
+    function aimChipText(g, mode, t, shoot) {
       var d = dist(t.x, t.y, COURT.launchX, COURT.launchY);
       var dm = d.toFixed(1).replace('.', ',');
       if (g.phase === 'jack') {
         var ok = d >= JACK_MIN && d <= JACK_MAX;
         return { text: 'Kokonet ' + dm + ' m — ' + (ok ? 'jarak sah (6–10 m)' : 'harus 6–10 m!'), bad: !ok };
       }
-      if (mode === 'shoot') return { text: 'Shooting — target ' + dm + ' m, tembakan datar dan keras', bad: false };
+      if (mode === 'shoot') {
+        if (shoot && typeof shoot.offset === 'number') {
+          var zo = Math.abs(shoot.offset) < 0.25 ? 'tengah' : (shoot.offset > 0 ? 'tepi kanan' : 'tepi kiri');
+          var ef = Math.abs(shoot.offset) < 0.25 ? 'lurus ke depan, ganti tempat' : (shoot.offset > 0 ? 'target terpental ke kiri' : 'target terpental ke kanan');
+          return { text: 'Shooting — kena ' + zo + ': ' + ef + ' · target ' + dm + ' m', bad: false };
+        }
+        return { text: 'Shooting — target ' + dm + ' m, tembakan datar dan keras', bad: false };
+      }
       var st = pointStop(t.x, t.y);
       var sd = dist(st.x, st.y, COURT.launchX, COURT.launchY);
       var pct = Math.round(clamp(sd / 14.2, 0, 1) * 100);
@@ -1359,6 +1421,7 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       this.mode = 'point';
       this.aiming = false;
       this.aimPoint = null;
+      this.shootAim = null;
       this.chip = canvas.parentElement ? canvas.parentElement.querySelector('[data-role="aimChip"]') : null;
       this.speckles = [];
       for (var i = 0; i < 380; i++) {
@@ -1376,10 +1439,10 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       canvas.addEventListener('pointerdown', function (e) { self.pointer(e, 'down'); });
       canvas.addEventListener('pointermove', function (e) { self.pointer(e, 'move'); });
       canvas.addEventListener('pointerup', function (e) { self.pointer(e, 'up'); });
-      canvas.addEventListener('pointercancel', function () { self.aiming = false; self.aimPoint = null; });
+      canvas.addEventListener('pointercancel', function () { self.aiming = false; self.aimPoint = null; self.shootAim = null; });
     }
     View2D.prototype.attach = function (game) { this.game = game; };
-    View2D.prototype.onStateChange = function () { if (!this.game || this.game.phase !== 'rolling') { this.aiming = false; this.aimPoint = null; } };
+    View2D.prototype.onStateChange = function () { if (!this.game || this.game.phase !== 'rolling') { this.aiming = false; this.aimPoint = null; this.shootAim = null; } };
     View2D.prototype.metrics = function () {
       var w = this.canvas.width, h = this.canvas.height;
       var ppm = Math.min(w / (COURT.halfW * 2 + 1.2), h / (COURT.len + 1.2));
@@ -1400,23 +1463,47 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
         if (!canAim) return;
         this.aiming = true;
         this.aimPoint = this.toPlane(e);
+        // Shooting 3 zona: tekan di bosi musuh = kunci target + masuk mode
+        // aim; geser horizontal memindahkan sight melintasi lebar bosi.
+        this.shootAim = null;
+        if (this.mode === 'shoot' && g.phase === 'play' && this.aimPoint) {
+          for (var si = 0; si < g.boules.length; si++) {
+            var sb = g.boules[si];
+            if (sb.owner === 'C' && !sb.out && dist(this.aimPoint.x, this.aimPoint.y, sb.x, sb.y) < 0.5) {
+              this.shootAim = { target: sb, offset: shootAimOffset(sb.x, sb.y, this.aimPoint.x, this.aimPoint.y) };
+              break;
+            }
+          }
+        }
         try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
       } else if (kind === 'move') {
-        if (this.aiming) this.aimPoint = this.toPlane(e);
+        if (this.aiming) {
+          this.aimPoint = this.toPlane(e);
+          if (this.shootAim && this.aimPoint) {
+            var tb = this.shootAim.target;
+            this.shootAim.offset = shootAimOffset(tb.x, tb.y, this.aimPoint.x, this.aimPoint.y);
+          }
+        }
       } else if (kind === 'up') {
-        if (!this.aiming || !this.aimPoint) { this.aiming = false; return; }
+        if (!this.aiming || !this.aimPoint) { this.aiming = false; this.shootAim = null; return; }
         this.aiming = false;
         var t = this.aimPoint; this.aimPoint = null;
+        var sa = this.shootAim; this.shootAim = null;
         if (dist(t.x, t.y, COURT.launchX, COURT.launchY) < 0.35) return;
         if (g.phase === 'jack') { g.throwToward(t.x, t.y, 0); return; }
         if (this.mode === 'shoot') {
+          // tembak target yang dikunci saat aim, dengan offset titik kena
+          if (sa && g.boules.indexOf(sa.target) >= 0 && !sa.target.out) {
+            g.throwShoot(sa.target.x, sa.target.y, sa.offset);
+            return;
+          }
           // ketuk tepat di bosi musuh = tembak bosi itu; selain itu tembak ke titik itu
           var tgt = null;
           for (var i = 0; i < g.boules.length; i++) {
             var b = g.boules[i];
             if (b.owner === 'C' && !b.out && dist(t.x, t.y, b.x, b.y) < 0.5) { tgt = b; break; }
           }
-          if (tgt) g.throwShoot(tgt.x, tgt.y); else g.throwShoot(t.x, t.y);
+          if (tgt) g.throwShoot(tgt.x, tgt.y, 0); else g.throwShoot(t.x, t.y, 0);
         } else {
           g.throwPoint(t.x, t.y);
         }
@@ -1521,9 +1608,13 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
         var lx = X(COURT.launchX), ly = Y(COURT.launchY);
         var shooting = this.mode === 'shoot' && g.phase === 'play';
         // cari bosi musuh yang sedang ditarget dalam mode Shooting
-        var tgtB = null;
-        if (shooting) for (i = 0; i < g.boules.length; i++) {
-          if (g.boules[i].owner === 'C' && !g.boules[i].out && dist(t.x, t.y, g.boules[i].x, g.boules[i].y) < 0.5) { tgtB = g.boules[i]; break; }
+        var tgtB = null, aimOff = 0;
+        if (shooting) {
+          if (this.shootAim && g.boules.indexOf(this.shootAim.target) >= 0 && !this.shootAim.target.out) {
+            tgtB = this.shootAim.target; aimOff = this.shootAim.offset;
+          } else for (i = 0; i < g.boules.length; i++) {
+            if (g.boules[i].owner === 'C' && !g.boules[i].out && dist(t.x, t.y, g.boules[i].x, g.boules[i].y) < 0.5) { tgtB = g.boules[i]; break; }
+          }
         }
         ctx.strokeStyle = shooting ? 'rgba(194,59,42,0.8)' : 'rgba(24,33,25,0.7)'; ctx.lineWidth = 3;
         ctx.setLineDash([10, 7]);
@@ -1541,8 +1632,18 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
           }
         }
         if (shooting) {
-          // tanda bidik di target
-          var cxT = X(tgtB ? tgtB.x : t.x), cyT = Y(tgtB ? tgtB.y : t.y), crT = (BOULE_R + 0.14) * m.ppm;
+          // sight: cincin + titik tengah di atas bosi target; titiknya bisa
+          // digeser ke tepi kiri/tengah/kanan bosi (3 zona kena)
+          var sTx = tgtB ? tgtB.x : t.x, sTy = tgtB ? tgtB.y : t.y;
+          var sDir = null, sDot = { x: sTx, y: sTy };
+          if (tgtB) {
+            var sdx = sTx - COURT.launchX, sdy = sTy - COURT.launchY;
+            var sd = Math.sqrt(sdx * sdx + sdy * sdy) || 1;
+            sDir = { x: sdx / sd, y: sdy / sd };
+            var sSide = shootSide(sDir.x, sDir.y);
+            sDot = { x: sTx + sSide.x * aimOff * BOULE_R, y: sTy + sSide.y * aimOff * BOULE_R };
+          }
+          var cxT = X(sDot.x), cyT = Y(sDot.y), crT = (BOULE_R + 0.14) * m.ppm;
           ctx.strokeStyle = '#c23b2a'; ctx.lineWidth = 3.5;
           ctx.beginPath(); ctx.arc(cxT, cyT, crT, 0, 7); ctx.stroke();
           ctx.beginPath();
@@ -1551,6 +1652,23 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
           ctx.moveTo(cxT, cyT - crT - 6); ctx.lineTo(cxT, cyT - crT + 8);
           ctx.moveTo(cxT, cyT + crT - 8); ctx.lineTo(cxT, cyT + crT + 6);
           ctx.stroke();
+          ctx.fillStyle = '#c23b2a';
+          ctx.beginPath(); ctx.arc(cxT, cyT, 4, 0, 7); ctx.fill();
+          if (tgtB && sDir) {
+            // panah preview arah pantulan target yang diprediksi
+            var pr = shootDeflect(sDir.x, sDir.y, aimOff);
+            var a0x = X(sTx + pr.nx * (BOULE_R + 0.06)), a0y = Y(sTy + pr.ny * (BOULE_R + 0.06));
+            var a1x = X(sTx + pr.nx * 0.95), a1y = Y(sTy + pr.ny * 0.95);
+            ctx.strokeStyle = '#c23b2a'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(a0x, a0y); ctx.lineTo(a1x, a1y); ctx.stroke();
+            var ang = Math.atan2(a1y - a0y, a1x - a0x);
+            ctx.beginPath();
+            ctx.moveTo(a1x, a1y);
+            ctx.lineTo(a1x - 12 * Math.cos(ang - 0.42), a1y - 12 * Math.sin(ang - 0.42));
+            ctx.moveTo(a1x, a1y);
+            ctx.lineTo(a1x - 12 * Math.cos(ang + 0.42), a1y - 12 * Math.sin(ang + 0.42));
+            ctx.stroke();
+          }
         } else {
           // cincin merah = titik jatuh; garis putus-putus lanjutan = gelinding ke titik berhenti
           ctx.strokeStyle = '#d43a26'; ctx.lineWidth = 3.5;
@@ -1599,7 +1717,7 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       if (this.chip) {
         var aimingNow = this.aiming && this.aimPoint && (g.phase === 'jack' || g.phase === 'play') && g.turn === 'P';
         if (aimingNow) {
-          var info = aimChipText(g, this.mode, this.aimPoint);
+          var info = aimChipText(g, this.mode, this.aimPoint, this.shootAim ? { offset: this.shootAim.offset } : null);
           if (this.chip.textContent !== info.text) this.chip.textContent = info.text;
           this.chip.classList.add('show');
           this.chip.classList.toggle('bad', info.bad);
@@ -1633,6 +1751,7 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       this.mode = 'point';
       this.aiming = false;
       this.aimPoint = null;
+      this.shootAim = null;
       this.chip = canvas.parentElement ? canvas.parentElement.querySelector('[data-role="aimChip"]') : null;
       this.ready = false;
       this.meshes = { boules: [], jack: null };
@@ -1641,10 +1760,10 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       canvas.addEventListener('pointerdown', function (e) { self.pointer(e, 'down'); });
       canvas.addEventListener('pointermove', function (e) { self.pointer(e, 'move'); });
       canvas.addEventListener('pointerup', function (e) { self.pointer(e, 'up'); });
-      canvas.addEventListener('pointercancel', function () { self.aiming = false; self.aimPoint = null; });
+      canvas.addEventListener('pointercancel', function () { self.aiming = false; self.aimPoint = null; self.shootAim = null; });
     }
     View3D.prototype.attach = function (game) { this.game = game; };
-    View3D.prototype.onStateChange = function () { if (!this.game || this.game.phase !== 'rolling') { this.aiming = false; this.aimPoint = null; } };
+    View3D.prototype.onStateChange = function () { if (!this.game || this.game.phase !== 'rolling') { this.aiming = false; this.aimPoint = null; this.shootAim = null; } };
     View3D.prototype.init = function () {
       if (this.ready) return true;
       if (!window.THREE) return false;
@@ -1770,6 +1889,18 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       );
       this.stopRing.rotation.x = -Math.PI / 2; this.stopRing.visible = false; this.stopRing.renderOrder = 3;
       scene.add(this.stopRing);
+      // titik tengah sight shooting: bola kecil yang mengambang di atas
+      // bosi target, mengikuti posisi titik kena (kiri/tengah/kanan)
+      this.sightDot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.055, 20, 14),
+        new THREE.MeshBasicMaterial({ color: 0xc23b2a })
+      );
+      this.sightDot.visible = false; this.sightDot.renderOrder = 3;
+      scene.add(this.sightDot);
+      // panah preview arah pantulan target yang diprediksi
+      this.deflectArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(), 0.85, 0xc23b2a, 0.22, 0.13);
+      this.deflectArrow.visible = false;
+      scene.add(this.deflectArrow);
       // pratinjau lintasan: busur melengkung ke titik jatuh + garis gelinding ke titik berhenti
       var arcGeo = new THREE.BufferGeometry();
       arcGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(25 * 3), 3));
@@ -1935,22 +2066,48 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
         var p = this.toPlane(e);
         if (!p) return;
         this.aiming = true; this.aimPoint = p;
+        // Shooting 3 zona: sama seperti 2D — kunci target saat tekan,
+        // geser horizontal memindahkan sight melintasi lebar bosi.
+        this.shootAim = null;
+        if (this.mode === 'shoot' && g.phase === 'play') {
+          for (var si = 0; si < g.boules.length; si++) {
+            var sb = g.boules[si];
+            if (sb.owner === 'C' && !sb.out && dist(p.x, p.y, sb.x, sb.y) < 0.6) {
+              this.shootAim = { target: sb, offset: shootAimOffset(sb.x, sb.y, p.x, p.y) };
+              break;
+            }
+          }
+        }
         try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
       } else if (kind === 'move') {
-        if (this.aiming) { var p2 = this.toPlane(e); if (p2) this.aimPoint = p2; }
+        if (this.aiming) {
+          var p2 = this.toPlane(e);
+          if (p2) {
+            this.aimPoint = p2;
+            if (this.shootAim) {
+              var tb = this.shootAim.target;
+              this.shootAim.offset = shootAimOffset(tb.x, tb.y, p2.x, p2.y);
+            }
+          }
+        }
       } else if (kind === 'up') {
-        if (!this.aiming || !this.aimPoint) { this.aiming = false; return; }
+        if (!this.aiming || !this.aimPoint) { this.aiming = false; this.shootAim = null; return; }
         this.aiming = false;
         var t = this.aimPoint; this.aimPoint = null;
+        var sa = this.shootAim; this.shootAim = null;
         if (dist(t.x, t.y, COURT.launchX, COURT.launchY) < 0.35) return;
         if (g.phase === 'jack') { g.throwToward(t.x, t.y, 0); return; }
         if (this.mode === 'shoot') {
+          if (sa && g.boules.indexOf(sa.target) >= 0 && !sa.target.out) {
+            g.throwShoot(sa.target.x, sa.target.y, sa.offset);
+            return;
+          }
           var tgt = null;
           for (var i = 0; i < g.boules.length; i++) {
             var b = g.boules[i];
             if (b.owner === 'C' && !b.out && dist(t.x, t.y, b.x, b.y) < 0.6) { tgt = b; break; }
           }
-          if (tgt) g.throwShoot(tgt.x, tgt.y); else g.throwShoot(t.x, t.y);
+          if (tgt) g.throwShoot(tgt.x, tgt.y, 0); else g.throwShoot(t.x, t.y, 0);
         } else {
           g.throwPoint(t.x, t.y);
         }
@@ -2013,16 +2170,23 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       var showAim = this.aiming && this.aimPoint && (g.phase === 'jack' || g.phase === 'play') && g.turn === 'P';
       this.aimLine.visible = !!showAim;
       this.aimRing.visible = !!showAim;
+      if (this.sightDot) this.sightDot.visible = false;
+      if (this.deflectArrow) this.deflectArrow.visible = false;
       this.arcLine.visible = false;
       this.rollLine.visible = false;
       var showStop = false;
       if (showAim) {
         var shooting = this.mode === 'shoot' && g.phase === 'play';
         var ax = this.aimPoint.x, ay = this.aimPoint.y;
+        var aimOff3 = 0, aimTgt3 = null;
         if (shooting) {
-          for (var si = 0; si < g.boules.length; si++) {
-            var sb = g.boules[si];
-            if (sb.owner === 'C' && !sb.out && dist(ax, ay, sb.x, sb.y) < 0.6) { ax = sb.x; ay = sb.y; break; }
+          if (this.shootAim && g.boules.indexOf(this.shootAim.target) >= 0 && !this.shootAim.target.out) {
+            aimTgt3 = this.shootAim.target; aimOff3 = this.shootAim.offset; ax = aimTgt3.x; ay = aimTgt3.y;
+          } else {
+            for (var si = 0; si < g.boules.length; si++) {
+              var sb = g.boules[si];
+              if (sb.owner === 'C' && !sb.out && dist(ax, ay, sb.x, sb.y) < 0.6) { ax = sb.x; ay = sb.y; break; }
+            }
           }
         }
         var pos = this.aimLine.geometry.attributes.position;
@@ -2030,7 +2194,22 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
         pos.setXYZ(1, ax, 0.06, ay);
         pos.needsUpdate = true;
         this.aimRing.material.color.set(shooting ? 0xc23b2a : 0xd43a26);
-        this.aimRing.position.set(ax, 0.05, ay);
+        // sight 3 zona: cincin + titik menempel pada posisi titik kena
+        var ringX = ax, ringZ = ay;
+        if (shooting && aimTgt3) {
+          var d3x = ax - COURT.launchX, d3y = ay - COURT.launchY;
+          var d3 = Math.sqrt(d3x * d3x + d3y * d3y) || 1;
+          var sd3 = shootSide(d3x / d3, d3y / d3);
+          ringX = ax + sd3.x * aimOff3 * BOULE_R; ringZ = ay + sd3.y * aimOff3 * BOULE_R;
+          this.sightDot.position.set(ringX, BOULE_R + 0.29, ringZ);
+          this.sightDot.visible = true;
+          var pr3 = shootDeflect(d3x / d3, d3y / d3, aimOff3);
+          this.deflectArrow.position.set(ax + pr3.nx * (BOULE_R + 0.06), 0.08, ay + pr3.ny * (BOULE_R + 0.06));
+          this.deflectArrow.setDirection(new THREE.Vector3(pr3.nx, 0, pr3.ny));
+          this.deflectArrow.setLength(0.85, 0.22, 0.13);
+          this.deflectArrow.visible = true;
+        }
+        this.aimRing.position.set(ringX, 0.05, ringZ);
         var rr = g.phase === 'jack' ? JACK_R : BOULE_R;
         this.aimRing.scale.setScalar(rr / 0.19);
         if (!shooting && g.phase === 'play') {
@@ -2100,7 +2279,7 @@ if(pulihkanSesiSinkron()) perbaruiTombolMasuk();
       // chip kekuatan + jarak saat membidik
       if (this.chip) {
         if (showAim) {
-          var info3 = aimChipText(g, this.mode, this.aimPoint);
+          var info3 = aimChipText(g, this.mode, this.aimPoint, this.shootAim ? { offset: this.shootAim.offset } : null);
           if (this.chip.textContent !== info3.text) this.chip.textContent = info3.text;
           this.chip.classList.add('show');
           this.chip.classList.toggle('bad', info3.bad);
@@ -2204,7 +2383,7 @@ function gmRefresh() {
     } else if (g.phase === 'rolling') {
       msg = 'Bosi meluncur…';
     } else if (g.phase === 'play') {
-      if (g.turn === 'P') msg = (gmState.mode === 'shoot' ? 'Mode Shooting: ketuk bosi musuh untuk menembaknya langsung. ' : 'Mode Point: bidik titik jatuhnya, bosi akan menggelinding dari sana. ') + (g.boules.length ? 'Terdekat sekarang: ' + nameOf(hold) + ' (' + fmtCm(g.bestDist(hold)) + ').' : 'Lempar bosi pertamamu sedekat mungkin ke kokonet.');
+      if (g.turn === 'P') msg = (gmState.mode === 'shoot' ? 'Mode Shooting: tekan bosi musuh untuk membidik, geser ke kiri/kanan untuk memilih titik kena (tengah lurus, tepi memantulkan), lepas untuk menembak. ' : 'Mode Point: bidik titik jatuhnya, bosi akan menggelinding dari sana. ') + (g.boules.length ? 'Terdekat sekarang: ' + nameOf(hold) + ' (' + fmtCm(g.bestDist(hold)) + ').' : 'Lempar bosi pertamamu sedekat mungkin ke kokonet.');
       else msg = 'Komputer sedang membidik…';
       if (outs > 0) msg += ' ' + outs + ' bosi sudah out (keluar garis, tidak dihitung).';
     } else if (g.phase === 'roundover' || g.phase === 'matchover') {
