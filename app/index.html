@@ -183,6 +183,70 @@ button:hover{filter:brightness(.97)}
 .quick{display:flex;gap:var(--sp2);flex-wrap:wrap;margin-top:10px}
 .quick .btn{margin-top:0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:var(--r-pill);font-weight:700;font-size:14px;z-index:50;box-shadow:var(--shadow)}
+/* ===== AWAL GAME PETANQUE (tab Game) ===== */
+.gm-switcher{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--sp4)}
+.gm-switcher button{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:var(--r-card);padding:10px 12px;cursor:pointer;text-align:left;font:inherit;min-height:56px}
+.gm-switcher button .t{display:block;font-weight:800;font-size:15px;color:var(--ink)}
+.gm-switcher button .s{display:block;font-size:12px;margin-top:1px}
+.gm-switcher button[aria-pressed="true"]{background:var(--tint);border-color:var(--primary)}
+.gm-switcher button[aria-pressed="true"] .t{color:var(--primary-ink)}
+.gm-station{display:none}
+.gm-station.active{display:block}
+.gm-scorebar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.gm-score-card{flex:1 1 150px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:10px 14px;display:flex;align-items:center;gap:12px}
+.gm-score-card .who{font-weight:700;font-size:14px}
+.gm-score-card .who small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.gm-score-num{font-size:20px;font-weight:800;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gm-score-num small{font-size:12px;color:var(--muted);font-weight:600}
+.gm-score-card.you{border-top:4px solid #2057c9}
+.gm-score-card.cpu{border-top:4px solid #c23b2a}
+.gm-score-card.holding{box-shadow:0 0 0 2px var(--accent) inset}
+.gm-dots{display:flex;gap:5px;margin-top:5px}
+.gm-dots i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;display:block}
+.gm-dots i.spent{background:transparent;opacity:.28}
+.gm-dots i.left{background:currentColor}
+.gm-score-card.you .gm-dots{color:#2057c9}
+.gm-score-card.cpu .gm-dots{color:#c23b2a}
+.gm-meta-card{flex:1 1 170px;background:var(--soft);border:1px solid var(--border);border-radius:var(--r-card);padding:10px 14px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;justify-content:center;gap:2px}
+.gm-meta-card b{color:var(--ink)}
+.gm-status{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:var(--r-card);padding:10px 14px;font-size:14px;margin:0 0 12px;min-height:52px;display:flex;align-items:center}
+.gm-court{position:relative;background:#6f9a52;border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);max-width:460px;margin:0 auto}
+.gm-court.wide{max-width:560px}
+canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#gm-cv2d{aspect-ratio:46/100}
+#gm-cv3d{aspect-ratio:46/62}
+.gm-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,18,12,.55);padding:18px;z-index:5}
+.gm-overlay.show{display:flex}
+.gm-overlay.light{background:rgba(12,18,12,.38)}
+.gm-overlay-box{background:var(--surface);color:var(--ink);border-radius:var(--r-card);padding:20px;max-width:340px;width:100%;text-align:center;box-shadow:var(--shadow)}
+.gm-overlay-box h3{font-size:18px;margin:0 0 6px}
+.gm-overlay-box p{color:var(--muted);font-size:13px;margin:0 0 14px}
+.gm-controls{max-width:560px;margin:14px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:14px 16px;box-shadow:var(--shadow)}
+.gm-controls .row{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end}
+.gm-ctl{flex:1 1 150px}
+.gm-ctl label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
+.gm-ctl label output{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500}
+.gm-ctl input[type="range"]{width:100%;accent-color:var(--primary);min-height:36px;margin:0}
+.gm-controls .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.gm-hint{font-size:13px;color:var(--muted);margin-top:10px}
+.gm-hint b{color:var(--ink)}
+.gm-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.gm-mode button{border:1px solid var(--border);background:var(--soft);color:var(--muted);border-radius:var(--r-input);padding:9px 11px;cursor:pointer;text-align:left;font:inherit;min-height:52px}
+.gm-mode button .mt{display:block;font-weight:700;font-size:14px;color:var(--ink)}
+.gm-mode button .ms{display:block;font-size:12px;margin-top:1px;line-height:1.35}
+.gm-mode button[aria-pressed="true"]{background:var(--tint);border-color:var(--primary)}
+.gm-mode button[aria-pressed="true"] .mt{color:var(--primary-ink)}
+.gm-minimap{position:absolute;top:10px;right:10px;z-index:4;background:rgba(20,26,18,.82);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 6px 4px;text-align:center}
+.gm-minimap canvas{display:block;width:92px;height:126px;border-radius:6px}
+.gm-minimap span{display:block;color:#eef3e8;font-size:11px;font-weight:600;letter-spacing:.04em;margin-top:3px}
+.gm-aim-chip{position:absolute;left:10px;bottom:10px;z-index:4;display:none;background:rgba(16,24,16,.86);color:#eef3e8;border:1px solid rgba(255,255,255,.3);border-radius:9px;padding:7px 11px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;max-width:calc(100% - 20px);pointer-events:none}
+.gm-aim-chip.show{display:block}
+.gm-aim-chip.bad{background:rgba(94,26,16,.9)}
+.gm-ghost{background:transparent}
+.gm-notice{background:var(--accent-bg);border:1px solid var(--accent);color:var(--accent-ink);border-radius:var(--r-card);padding:10px 14px;font-size:13px;margin:0 0 12px}
+.gm-notice.hidden{display:none}
+@media(max-width:480px){.gm-minimap canvas{width:74px;height:102px}}
+/* ===== AKHIR GAME PETANQUE ===== */
 </style>
 </head>
 <body>
@@ -197,6 +261,7 @@ button:hover{filter:brightness(.97)}
   <button data-tab="pengurus">Pengurus</button>
   <button data-tab="kas">Kas</button>
   <button data-tab="galeri">Galeri</button>
+  <button data-tab="game">Game</button>
   <p class="side-label">Info</p>
   <p class="side-foot">Bukan UKM resmi. Lingkaran mahasiswa yang diorganisir sendiri supaya kampus rame.<br>Latihan rutin: setiap Sabtu 07.00, GOR KONI Kota Bandung.<br>Iuran kas: Rp2.000 per pertemuan.<br>Mau gabung? Hubungi salah satu pengurus, nanti dibuatkan nama dan PIN.<br>Alamat pendek: ptqunfari.vercel.app<br>Instagram: <a href="https://instagram.com/unfari_petanque" target="_blank" rel="noopener">@unfari_petanque</a></p>
   </div></div>
@@ -219,6 +284,7 @@ button:hover{filter:brightness(.97)}
   <button data-tab="pengurus">Pengurus</button>
   <button data-tab="kas">Kas</button>
   <button data-tab="galeri">Galeri</button>
+  <button data-tab="game">Game</button>
   <p class="side-label">Info</p>
   <p class="side-foot">Bukan UKM resmi. Lingkaran mahasiswa yang diorganisir sendiri supaya kampus rame.<br>Latihan rutin: setiap Sabtu 07.00, GOR KONI Kota Bandung.<br>Iuran kas: Rp2.000 per pertemuan.<br>Mau gabung? Hubungi salah satu pengurus, nanti dibuatkan nama dan PIN.<br>Alamat pendek: ptqunfari.vercel.app<br>Instagram: <a href="https://instagram.com/unfari_petanque" target="_blank" rel="noopener">@unfari_petanque</a></p>
   </div></div>
@@ -358,6 +424,139 @@ button:hover{filter:brightness(.97)}
         <button type="button" class="chip" data-kat="random">Random</button>
       </div>
     <div id="daftarGaleri"></div></div>
+  </section>
+  <section id="tab-game" class="hidden">
+    <div class="card">
+      <h2>Game Petanque</h2>
+      <p>Main petanque lawan komputer, tanpa login. Lapangan penuh 15 meter, kokonet wajib 6–10 meter, tiap pemain punya 3 bosi per ronde, dan yang pertama sampai 13 poin menang. Giliran selalu milik tim yang bosinya sedang tidak paling dekat ke kokonet.</p>
+      <ol>
+        <li><b>Point:</b> tekan dan geser di lapangan untuk menentukan titik jatuh — bosi melambung, mendarat, lalu menggelinding. Bidik lebih pendek dari sasaran.</li>
+        <li><b>Shooting:</b> ketuk bosi musuh untuk menembaknya langsung dan menyingkirkannya.</li>
+        <li>Bosi yang keluar melewati garis pinggir otomatis out dan tidak dihitung. Kalau kokonet terpental keluar, ronde diulang.</li>
+      </ol>
+    </div>
+    <div class="gm-switcher" role="group" aria-label="Pilih tampilan game">
+      <button type="button" id="gm-view2d" aria-pressed="false">
+        <span class="t">Tampilan 2D — cadangan ringan</span>
+        <span class="s">Lapangan dilihat datar dari atas, enteng di HP</span>
+      </button>
+      <button type="button" id="gm-view3d" aria-pressed="true">
+        <span class="t">Tampilan 3D — tampilan utama</span>
+        <span class="s">Seluruh lapangan 15 m utuh dari belakang pelempar</span>
+      </button>
+    </div>
+    <p class="gm-notice hidden" id="gm-notice" role="status"></p>
+    <div class="gm-station" id="gm-st3d" aria-label="Game petanque 3D">
+      <div class="gm-scorebar">
+        <div class="gm-score-card you" data-gm="cardP">
+          <div class="who">Kamu<small>bosi biru</small><span class="gm-dots" data-gm="dotsP"></span></div>
+          <div class="gm-score-num" data-gm="scoreP">0</div>
+        </div>
+        <div class="gm-meta-card">
+          <span>Ronde <b data-gm="round">1</b> · target <b>13 poin</b></span>
+          <span data-gm="holder">Poin sementara: —</span>
+        </div>
+        <div class="gm-score-card cpu" data-gm="cardC">
+          <div class="who">Komputer<small>bosi merah</small><span class="gm-dots" data-gm="dotsC"></span></div>
+          <div class="gm-score-num" data-gm="scoreC">0</div>
+        </div>
+      </div>
+      <p class="gm-status" data-gm="status">Memuat…</p>
+      <div class="gm-court wide">
+        <canvas class="gm-canvas" id="gm-cv3d" width="560" height="754"></canvas>
+        <div class="gm-minimap" aria-hidden="true"><canvas id="gm-minimap" width="132" height="180"></canvas><span>PETA LAPANGAN</span></div>
+        <div class="gm-aim-chip" data-role="aimChip"></div>
+        <div class="gm-overlay" data-gm="overlay">
+          <div class="gm-overlay-box">
+            <h3 data-gm="ovTitle">Ronde selesai</h3>
+            <p data-gm="ovText"></p>
+            <button type="button" class="btn" data-gm="ovBtn">Ronde Berikutnya</button>
+          </div>
+        </div>
+      </div>
+      <div class="gm-controls">
+        <div class="gm-mode" role="group" aria-label="Jenis lemparan">
+          <button type="button" data-gm-mode="point" aria-pressed="true">
+            <span class="mt">Point</span>
+            <span class="ms">Bidik titik jatuh — bosi melambung, mendarat, lalu menggelinding maju</span>
+          </button>
+          <button type="button" data-gm-mode="shoot" aria-pressed="false">
+            <span class="mt">Shooting</span>
+            <span class="ms">Ketuk bosi musuh — bosi meluncur cepat untuk mengenainya langsung</span>
+          </button>
+        </div>
+        <div class="row">
+          <div class="gm-ctl">
+            <label for="gm-ang3d">Arah lemparan <output id="gm-ang3dVal">0°</output></label>
+            <input type="range" id="gm-ang3d" min="-28" max="28" step="1" value="0">
+          </div>
+          <div class="gm-ctl">
+            <label for="gm-pow3d">Kekuatan <output id="gm-pow3dVal">55%</output></label>
+            <input type="range" id="gm-pow3d" min="8" max="100" step="1" value="55">
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" data-gm="throwBtn">Lempar</button>
+            <button type="button" class="btn gm-ghost" data-gm="resetBtn">Ulangi Pertandingan</button>
+          </div>
+        </div>
+        <p class="gm-hint"><b>Point:</b> tekan dan geser di lapangan — <b>garis lintasan melengkung</b>, cincin titik jatuh, dan perkiraan titik berhenti tampil sebelum kamu melepas, dan keterangan di pojok kiri bawah menunjukkan kekuatan serta jaraknya. Lepas untuk melempar: bosi melambung, mendarat di titik jatuh, lalu menggelinding maju. <b>Shooting:</b> ganti mode ke Shooting lalu ketuk bosi musuh — bosimu meluncur datar dan keras untuk menyingkirkannya. Di akhir ronde muncul <b>garis ukur</b> dari kokonet ke tiap bosi. Peta lapangan di pojok kanan atas membantu membaca posisi semua bosi.</p>
+      </div>
+    </div>
+    <div class="gm-station" id="gm-st2d" aria-label="Game petanque 2D">
+      <div class="gm-scorebar">
+        <div class="gm-score-card you" data-gm="cardP">
+          <div class="who">Kamu<small>bosi biru</small><span class="gm-dots" data-gm="dotsP"></span></div>
+          <div class="gm-score-num" data-gm="scoreP">0</div>
+        </div>
+        <div class="gm-meta-card">
+          <span>Ronde <b data-gm="round">1</b> · target <b>13 poin</b></span>
+          <span data-gm="holder">Poin sementara: —</span>
+        </div>
+        <div class="gm-score-card cpu" data-gm="cardC">
+          <div class="who">Komputer<small>bosi merah</small><span class="gm-dots" data-gm="dotsC"></span></div>
+          <div class="gm-score-num" data-gm="scoreC">0</div>
+        </div>
+      </div>
+      <p class="gm-status" data-gm="status">Memuat…</p>
+      <div class="gm-court">
+        <canvas class="gm-canvas" id="gm-cv2d" width="460" height="1000"></canvas>
+        <div class="gm-aim-chip" data-role="aimChip"></div>
+        <div class="gm-overlay" data-gm="overlay">
+          <div class="gm-overlay-box">
+            <h3 data-gm="ovTitle">Ronde selesai</h3>
+            <p data-gm="ovText"></p>
+            <button type="button" class="btn" data-gm="ovBtn">Ronde Berikutnya</button>
+          </div>
+        </div>
+      </div>
+      <div class="gm-controls">
+        <div class="gm-mode" role="group" aria-label="Jenis lemparan">
+          <button type="button" data-gm-mode="point" aria-pressed="true">
+            <span class="mt">Point</span>
+            <span class="ms">Bidik titik jatuh — bosi melambung, mendarat, lalu menggelinding maju</span>
+          </button>
+          <button type="button" data-gm-mode="shoot" aria-pressed="false">
+            <span class="mt">Shooting</span>
+            <span class="ms">Ketuk bosi musuh — bosi meluncur cepat untuk mengenainya langsung</span>
+          </button>
+        </div>
+        <div class="row">
+          <div class="gm-ctl">
+            <label for="gm-ang2d">Arah lemparan <output id="gm-ang2dVal">0°</output></label>
+            <input type="range" id="gm-ang2d" min="-28" max="28" step="1" value="0">
+          </div>
+          <div class="gm-ctl">
+            <label for="gm-pow2d">Kekuatan <output id="gm-pow2dVal">55%</output></label>
+            <input type="range" id="gm-pow2d" min="8" max="100" step="1" value="55">
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" data-gm="throwBtn">Lempar</button>
+            <button type="button" class="btn gm-ghost" data-gm="resetBtn">Ulangi Pertandingan</button>
+          </div>
+        </div>
+        <p class="gm-hint"><b>Point:</b> tekan di lapangan, arahkan ke <b>titik jatuh</b> bosi, lalu lepas. Titik itu bukan titik berhenti — bosi melambung, mendarat di sana, lalu <b>menggelinding maju</b> sampai berhenti sendiri (garis putus-putus menunjukkan perkiraan titik berhentinya). Jadi bidiklah lebih pendek dari sasaran. <b>Shooting:</b> ganti mode ke Shooting lalu ketuk bosi musuh — bosimu meluncur cepat untuk mengenainya langsung. Tombol Lempar + penggeser juga bisa dipakai, mengikuti mode yang aktif. Keterangan kekuatan dan jarak muncul di pojok kiri bawah saat membidik, dan di akhir ronde garis ukur menunjukkan jarak tiap bosi ke kokonet.</p>
+      </div>
+    </div>
   </section>
 </main>
 </div>
@@ -587,7 +786,7 @@ document.getElementById("jadwalEksternal").addEventListener("input",ev=>{if(ev.t
 document.getElementById("jadwalEksternal").addEventListener("change",ev=>{if(ev.target.name&&ev.target.name.startsWith("moda-")) calcBiaya(ev.target.name.replace("moda-","")); if(ev.target.classList.contains("biaya-input")){const panel=ev.target.closest(".biaya"); if(panel) calcBiaya(panel.id.replace("biaya-",""));}});
 document.getElementById("daftarAnggota").addEventListener("click",ev=>{const b=ev.target.closest("[data-profil-btn]"); if(!b) return; const d=document.getElementById("profil-"+b.dataset.profilBtn); if(!d) return; const tutup=d.classList.toggle("hidden"); b.setAttribute("aria-expanded",String(!tutup)); b.textContent=tutup?"Lihat profil":"Tutup profil";});
 let TAB_AKTIF="beranda";
-function switchTab(tab,dorong){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab)); document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!=="tab-"+tab)); if(tab==="jadwal"){const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni();} if(dorong!==false&&tab!==TAB_AKTIF){try{history.pushState({tab:tab},"");}catch(e){}} TAB_AKTIF=tab;}
+function switchTab(tab,dorong){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab)); document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!=="tab-"+tab)); if(tab==="jadwal"){const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni();} if(dorong!==false&&tab!==TAB_AKTIF){try{history.pushState({tab:tab},"");}catch(e){}} TAB_AKTIF=tab; if(tab==="game"&&typeof bukaTabGame==="function") bukaTabGame();}
 try{history.replaceState({tab:TAB_AKTIF},"");}catch(e){}
 window.addEventListener("popstate",ev=>{const st=(ev&&ev.state)||{}; const w=document.getElementById("lihatFoto"); if(w&&!w.classList.contains("hidden")){tutupFotoLangsung(); return;} if(st.tab&&st.tab!==TAB_AKTIF) switchTab(st.tab,false);});
 document.querySelectorAll(".sidebar, .menu-hp").forEach(n=>n.addEventListener("click",ev=>{const b=ev.target.closest("button[data-tab]"); if(!b) return; switchTab(b.dataset.tab)}));
@@ -636,6 +835,1462 @@ document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",(
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});}
 (async()=>{const d=await loadJSON("data.json"); if(d) DATA=d; const j=await loadJSON("jadwal-eksternal.json"); if(j){META=j; EVENTS=j.event||[]} const g=await loadJSON("galeri.json"); if(g) GALERI=g;
   const b=await loadJSON("biaya-per-event.json"); if(b){BIAYA_META=b; (b.perkiraan||[]).forEach(p=>BIAYA[p.event_id]=p)} const r=await loadJSON("rute-biaya.json"); if(r) BIAYA_META.rute=r; await pulihkanSesi(); const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni(); const bt=document.getElementById("buktiTanggal"); if(bt&&!bt.value) bt.value=tanggalHariIni(); render()})();
+</script>
+<script>
+/* ===== AWAL BLOK GAME PETANQUE — tab Game: satu mesin aturan, tampilan 2D + 3D ===== */
+(function(){
+'use strict';
+/* ===== AWAL MESIN GAME ===== */
+
+    'use strict';
+
+    /* ============================================================
+       MESIN GAME — dipakai sama persis oleh versi 2D dan 3D.
+       Bidang dalam meter: x ∈ [-2, 2] (lebar), y ∈ [0, 15] (panjang).
+       Lingkaran lempar di (0, 1). Gesekan tanah konstan: bola yang
+       dilempar dengan kecepatan v berhenti setelah v²/(2·FRICTION).
+       ============================================================ */
+    var COURT = { halfW: 2, len: 15, launchX: 0, launchY: 1.0 };
+    var BOULE_R = 0.19, JACK_R = 0.105;
+    var FRICTION = 2.0, WALL_REST = 0.45, BALL_REST = 0.94;
+    var WIN_SCORE = 13, BOULES_EACH = 3, JACK_MIN = 6, JACK_MAX = 10;
+    /* Kecepatan gelinding bosi Point tepat setelah mendarat, dari jarak titik jatuh. */
+    function pointRollSpeed(d) { return 1.7 + d * 0.14; }
+    /* Perkiraan titik berhenti lemparan Point yang mendarat di (tx, ty). */
+    function pointStop(tx, ty) {
+      var dx = tx - COURT.launchX, dy = ty - COURT.launchY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.01) return { x: tx, y: ty };
+      var v = pointRollSpeed(d), rd = v * v / (2 * FRICTION);
+      return { x: tx + dx / d * rd, y: ty + dy / d * rd };
+    }
+    function isOut(b) {
+      return b.x < -COURT.halfW || b.x > COURT.halfW || b.y < 0 || b.y > COURT.len;
+    }
+
+    function dist(ax, ay, bx, by) { var dx = ax - bx, dy = ay - by; return Math.sqrt(dx * dx + dy * dy); }
+    function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+    function Game(hooks) {
+      this.hooks = hooks || {};
+      this.aiTimer = null;
+      this.resetMatch();
+    }
+    Game.prototype.emit = function () { if (this.hooks.onChange) this.hooks.onChange(this); };
+    Game.prototype.resetMatch = function () {
+      if (this.aiTimer) { clearTimeout(this.aiTimer); this.aiTimer = null; }
+      this.score = { P: 0, C: 0 };
+      this.round = 1;
+      this.starter = 'P';
+      this.lastResult = null;
+      this.setupRound();
+      this.emit();
+    };
+    Game.prototype.setupRound = function () {
+      this.jack = null;
+      this.boules = [];
+      this.left = { P: BOULES_EACH, C: BOULES_EACH };
+      this.turn = this.starter;
+      this.phase = 'jack'; // jack | play | rolling | roundover | matchover
+      this.rolling = false;
+      this.aimTarget = null;
+      this.lastThrower = null;
+      this.jackRetryDist = null; // angka = jarak terukur; -1 = kokonet keluar garis
+      if (this.turn === 'C') this.scheduleAI();
+    };
+    Game.prototype.nextRound = function () {
+      if (this.phase !== 'roundover') return;
+      this.round += 1;
+      this.setupRound();
+      this.emit();
+    };
+    /* Lempar dari lingkaran menuju titik target (titik berhenti ideal). */
+    Game.prototype.throwToward = function (tx, ty, arriveSpeed) {
+      var dx = tx - COURT.launchX, dy = ty - COURT.launchY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.05) return false;
+      var extra = arriveSpeed ? arriveSpeed * arriveSpeed : 0;
+      var v = Math.sqrt(2 * FRICTION * d + extra);
+      return this.throwVelocity(dx / d * v, dy / d * v);
+    };
+    Game.prototype.beginRoll = function () {
+      this.phaseBeforeRoll = this.phase;
+      this.phase = 'rolling';
+      this.rolling = true;
+      this.roundRestarted = false;
+      if (this.hooks.onThrow) this.hooks.onThrow(this);
+      this.emit();
+    };
+    Game.prototype.throwVelocity = function (vx, vy) {
+      if (this.phase !== 'jack' && this.phase !== 'play') return false;
+      var body;
+      if (this.phase === 'jack') {
+        body = { kind: 'jack', owner: null, x: COURT.launchX, y: COURT.launchY, vx: vx, vy: vy, r: JACK_R, m: 0.3, z: 0, fly: null, out: false };
+        this.jack = body;
+      } else {
+        if (this.left[this.turn] <= 0) return false;
+        body = { kind: 'boule', owner: this.turn, x: COURT.launchX, y: COURT.launchY, vx: vx, vy: vy, r: BOULE_R, m: 1, z: 0, fly: null, out: false };
+        this.boules.push(body);
+        this.left[this.turn] -= 1;
+        this.lastThrower = this.turn;
+      }
+      this.beginRoll();
+      return true;
+    };
+    /* POINT: (tx, ty) adalah TITIK JATUH. Bosi melambung ke sana, mendarat,
+       lalu menggelinding maju dengan sisa tenaga sampai berhenti sendiri. */
+    Game.prototype.throwPoint = function (tx, ty) {
+      if (this.phase === 'jack') return this.throwToward(tx, ty, 0);
+      if (this.phase !== 'play' || this.left[this.turn] <= 0) return false;
+      var dx = tx - COURT.launchX, dy = ty - COURT.launchY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.4) return false;
+      var body = { kind: 'boule', owner: this.turn, x: COURT.launchX, y: COURT.launchY, vx: 0, vy: 0, r: BOULE_R, m: 1, z: 0, out: false,
+        fly: { x0: COURT.launchX, y0: COURT.launchY, x1: tx, y1: ty, t: 0, T: clamp(d / 7.5, 0.35, 1.6), hh: 0.55 + d * 0.05, roll: pointRollSpeed(d), dirx: dx / d, diry: dy / d } };
+      this.boules.push(body);
+      this.left[this.turn] -= 1;
+      this.lastThrower = this.turn;
+      this.beginRoll();
+      return true;
+    };
+    /* SHOOTING: (tx, ty) adalah posisi bosi musuh yang ditarget. Bosi meluncur
+       rendah dan cepat, tiba di target dengan tenaga besar untuk menyingkirkannya. */
+    Game.prototype.throwShoot = function (tx, ty) {
+      if (this.phase === 'jack') return this.throwToward(tx, ty, 0);
+      if (this.phase !== 'play' || this.left[this.turn] <= 0) return false;
+      var dx = tx - COURT.launchX, dy = ty - COURT.launchY;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 0.4) return false;
+      // mendarat sedikit sebelum target, lalu menghantamnya sambil menggelinding cepat
+      var lx = tx - dx / d * BOULE_R * 1.45, ly = ty - dy / d * BOULE_R * 1.45;
+      var body = { kind: 'boule', owner: this.turn, x: COURT.launchX, y: COURT.launchY, vx: 0, vy: 0, r: BOULE_R, m: 1, z: 0, out: false,
+        fly: { x0: COURT.launchX, y0: COURT.launchY, x1: lx, y1: ly, t: 0, T: clamp(d / 11, 0.3, 1.3), hh: 0.16, roll: 4.6, dirx: dx / d, diry: dy / d } };
+      this.boules.push(body);
+      this.left[this.turn] -= 1;
+      this.lastThrower = this.turn;
+      this.beginRoll();
+      return true;
+    };
+    Game.prototype.bodies = function () {
+      var arr = this.boules.slice();
+      if (this.jack) arr.push(this.jack);
+      return arr;
+    };
+    Game.prototype.step = function (dt) {
+      if (!this.rolling) return;
+      var h = 1 / 240, n = Math.max(1, Math.min(40, Math.round(dt / h)));
+      var i, j, s;
+      for (s = 0; s < n; s++) {
+        var bs = this.bodies();
+        for (i = 0; i < bs.length; i++) {
+          var b = bs[i];
+          if (b.fly) {
+            // sedang melambung menuju titik jatuh: tanpa gesekan, tanpa tabrakan
+            b.fly.t += h;
+            var p = Math.min(1, b.fly.t / b.fly.T);
+            b.x = b.fly.x0 + (b.fly.x1 - b.fly.x0) * p;
+            b.y = b.fly.y0 + (b.fly.y1 - b.fly.y0) * p;
+            b.z = 4 * b.fly.hh * p * (1 - p);
+            if (p >= 1) {
+              b.z = 0;
+              b.vx = b.fly.dirx * b.fly.roll; b.vy = b.fly.diry * b.fly.roll;
+              b.fly = null;
+              if (this.hooks.onImpact) this.hooks.onImpact(0.3);
+            }
+            continue;
+          }
+          var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy);
+          if (sp > 0) {
+            var fr = b.out ? FRICTION * 2.2 : FRICTION;
+            var ns = Math.max(0, sp - fr * h);
+            b.vx *= ns / sp; b.vy *= ns / sp;
+            b.x += b.vx * h; b.y += b.vy * h;
+          }
+          // garis pinggir: melewati garis = OUT (tidak memantul, tidak dihitung)
+          if (!b.out && isOut(b)) b.out = true;
+          if (b.x < -COURT.halfW - 1.6) { b.x = -COURT.halfW - 1.6; b.vx = 0; }
+          if (b.x > COURT.halfW + 1.6) { b.x = COURT.halfW + 1.6; b.vx = 0; }
+          if (b.y < -1.6) { b.y = -1.6; b.vy = 0; }
+          if (b.y > COURT.len + 1.6) { b.y = COURT.len + 1.6; b.vy = 0; }
+        }
+        for (i = 0; i < bs.length; i++) for (j = i + 1; j < bs.length; j++) {
+          if (bs[i].fly || bs[j].fly) continue;
+          var a = bs[i], c = bs[j];
+          var dx = c.x - a.x, dy = c.y - a.y;
+          var d2 = dx * dx + dy * dy, min = a.r + c.r;
+          if (d2 > 0 && d2 < min * min) {
+            var d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+            var overlap = (min - d) / 2;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            c.x += nx * overlap; c.y += ny * overlap;
+            var rvx = c.vx - a.vx, rvy = c.vy - a.vy;
+            var rel = rvx * nx + rvy * ny;
+            if (rel < 0) {
+              var e = BALL_REST, jm = -(1 + e) * rel / (1 / a.m + 1 / c.m);
+              a.vx -= jm / a.m * nx; a.vy -= jm / a.m * ny;
+              c.vx += jm / c.m * nx; c.vy += jm / c.m * ny;
+              if (this.hooks.onImpact) this.hooks.onImpact(Math.min(1, Math.abs(rel) / 5));
+            }
+          }
+        }
+      }
+      var anyMoving = false;
+      var all = this.bodies();
+      for (i = 0; i < all.length; i++) {
+        if (all[i].fly || Math.abs(all[i].vx) > 0.03 || Math.abs(all[i].vy) > 0.03) { anyMoving = true; break; }
+      }
+      if (!anyMoving) {
+        for (i = 0; i < all.length; i++) { all[i].vx = 0; all[i].vy = 0; }
+        this.rolling = false;
+        this.afterRest();
+      }
+    };
+    Game.prototype.bestDist = function (owner) {
+      if (!this.jack) return null;
+      var best = null;
+      for (var i = 0; i < this.boules.length; i++) {
+        var b = this.boules[i];
+        if (b.owner !== owner || b.out) continue;
+        var d = dist(b.x, b.y, this.jack.x, this.jack.y);
+        if (best === null || d < best) best = d;
+      }
+      return best;
+    };
+    Game.prototype.holder = function () {
+      var p = this.bestDist('P'), c = this.bestDist('C');
+      if (p === null && c === null) return null;
+      if (p === null) return 'C';
+      if (c === null) return 'P';
+      return p <= c ? 'P' : 'C';
+    };
+    Game.prototype.afterRest = function () {
+      if (this.phaseBeforeRoll === 'jack') {
+        // kokonet sah hanya bila jaraknya 6–10 meter dari lingkaran dan tidak out
+        var jd = this.jack ? dist(this.jack.x, this.jack.y, COURT.launchX, COURT.launchY) : 0;
+        if (!this.jack || this.jack.out || jd < JACK_MIN || jd > JACK_MAX) {
+          this.jackRetryDist = (!this.jack || this.jack.out) ? -1 : jd;
+          this.jack = null;
+          this.phase = 'jack';
+          this.jackRetry = true;
+          this.emit();
+          if (this.turn === 'C') this.scheduleAI();
+          return;
+        }
+        this.jackRetry = false;
+        this.jackRetryDist = null;
+        this.phase = 'play';
+        if (this.turn === 'C') this.scheduleAI();
+        this.emit();
+        return;
+      }
+      // kokonet terpental keluar garis saat main: ronde diulang dari lempar kokonet
+      if (this.jack && this.jack.out) {
+        var starter = this.starter;
+        this.setupRound();
+        this.starter = starter;
+        this.turn = starter;
+        this.roundRestarted = true;
+        this.emit();
+        if (this.turn === 'C') this.scheduleAI();
+        return;
+      }
+      // bosi selesai meluncur — tentukan pelempar berikutnya (aturan asli:
+      // yang melempar adalah tim yang bosinya SEDANG TIDAK paling dekat)
+      var hold = this.holder();
+      var next = null;
+      if (hold) {
+        var other = hold === 'P' ? 'C' : 'P';
+        if (this.left[other] > 0) next = other;
+        else if (this.left[hold] > 0) next = hold;
+      } else if (this.lastThrower) {
+        // belum ada bosi yang sah (mis. bosi pertama keluar garis): giliran
+        // berpindah ke tim lawan pelempar terakhir
+        var opp = this.lastThrower === 'P' ? 'C' : 'P';
+        if (this.left[opp] > 0) next = opp;
+        else if (this.left[this.lastThrower] > 0) next = this.lastThrower;
+      }
+      if (!next) { this.endRound(); return; }
+      this.turn = next;
+      this.phase = 'play';
+      this.emit();
+      if (this.turn === 'C') this.scheduleAI();
+    };
+    Game.prototype.endRound = function () {
+      var p = this.bestDist('P'), c = this.bestDist('C');
+      var winner = null, points = 0, i, d;
+      if (p !== null || c !== null) {
+        // satu tim tanpa bosi sah (semua out) → tim lain menang dan semua
+        // bosi sahnya dihitung sebagai poin
+        winner = (c === null || (p !== null && p < c)) ? 'P' : 'C';
+        var loserBest = winner === 'P' ? c : p;
+        for (i = 0; i < this.boules.length; i++) {
+          if (this.boules[i].owner !== winner || this.boules[i].out) continue;
+          d = dist(this.boules[i].x, this.boules[i].y, this.jack.x, this.jack.y);
+          if (loserBest === null || d < loserBest) points++;
+        }
+      }
+      if (winner) this.score[winner] += points;
+      this.lastResult = { winner: winner, points: points, bestP: p, bestC: c };
+      if (winner) this.starter = winner;
+      if (this.score.P >= WIN_SCORE || this.score.C >= WIN_SCORE) this.phase = 'matchover';
+      else this.phase = 'roundover';
+      if (this.hooks.onRoundEnd) this.hooks.onRoundEnd(this);
+      this.emit();
+    };
+    Game.prototype.scheduleAI = function () {
+      var self = this;
+      if (this.aiTimer) clearTimeout(this.aiTimer);
+      this.aiTimer = setTimeout(function () {
+        self.aiTimer = null;
+        if (self.phase !== 'jack' && self.phase !== 'play') return;
+        if (self.turn !== 'C') return;
+        self.aiThrow();
+      }, 750);
+    };
+    Game.prototype.aiThrow = function () {
+      var gauss = function () { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; };
+      if (this.phase === 'jack') {
+        var jy = 7 + Math.random() * 2.5, jx = gauss() * 0.7;
+        this.throwToward(jx, jy, 0);
+        return;
+      }
+      if (!this.jack) return;
+      var myBest = this.bestDist('C'), oppBest = this.bestDist('P');
+      var jx2 = this.jack.x, jy2 = this.jack.y;
+      // SHOOTING: tembak langsung bosi lawan yang terlalu dekat
+      if (oppBest !== null && oppBest < 0.30 && (myBest === null || myBest > oppBest)) {
+        var target = null, bd = null;
+        for (var i = 0; i < this.boules.length; i++) {
+          if (this.boules[i].owner !== 'P' || this.boules[i].out) continue;
+          var d = dist(this.boules[i].x, this.boules[i].y, jx2, jy2);
+          if (bd === null || d < bd) { bd = d; target = this.boules[i]; }
+        }
+        if (target) {
+          this.throwShoot(target.x + gauss() * 0.05, target.y + gauss() * 0.05);
+          return;
+        }
+      }
+      // POINT: bidik titik jatuh sedikit sebelum kokonet, sisanya gelinding
+      var stopX, stopY;
+      if (this.holder() === 'C' && this.left.P === 0) {
+        stopX = jx2 + (jx2 >= 0 ? -0.45 : 0.45); stopY = jy2 - 0.35;
+      } else {
+        stopX = jx2 + gauss() * 0.16; stopY = jy2 - 0.10 + gauss() * 0.16;
+      }
+      // titik jatuh = titik berhenti diundur sejauh jarak gelinding
+      var ddx = stopX - COURT.launchX, ddy = stopY - COURT.launchY;
+      var ddd = Math.sqrt(ddx * ddx + ddy * ddy);
+      var guessD = Math.max(1, ddd - 1.1);
+      var rv = pointRollSpeed(guessD), rd = rv * rv / (2 * FRICTION);
+      var landD = Math.max(1.2, ddd - rd);
+      var ux = ddx / ddd, uy = ddy / ddd;
+      var jitter = gauss() * 0.10;
+      var px = -uy * jitter, py = ux * jitter;
+      this.throwPoint(COURT.launchX + ux * landD + px, COURT.launchY + uy * landD + py);
+    };
+
+    /* ---------- suara sederhana (Web Audio) ---------- */
+    var audioCtx = null;
+    function ensureAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) { /* diam saja */ }
+    }
+    function clickSound(strength) {
+      if (!audioCtx || strength < 0.06) return;
+      try {
+        var t = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'square'; osc.frequency.value = 1900 + Math.random() * 600;
+        g.gain.setValueAtTime(0.12 * strength, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.06);
+      } catch (e) { /* diam saja */ }
+    }
+    function chime(win) {
+      if (!audioCtx) return;
+      try {
+        var t = audioCtx.currentTime;
+        var notes = win ? [523, 659, 784] : [392, 330];
+        notes.forEach(function (f, i) {
+          var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t + i * 0.13);
+          g.gain.exponentialRampToValueAtTime(0.14, t + i * 0.13 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.13 + 0.22);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(t + i * 0.13); osc.stop(t + i * 0.13 + 0.25);
+        });
+      } catch (e) { /* diam saja */ }
+    }
+
+    function fmtCm(d) { return d === null ? '—' : Math.round(d * 100) + ' cm'; }
+    function nameOf(o) { return o === 'P' ? 'Kamu' : 'Komputer'; }
+/* ===== AKHIR MESIN GAME ===== */
+/* Teks chip bidikan (pojok kiri bawah lapangan): kekuatan + jarak saat
+       pemain menekan dan menggeser, sebelum lemparan dilepas. */
+    function aimChipText(g, mode, t) {
+      var d = dist(t.x, t.y, COURT.launchX, COURT.launchY);
+      var dm = d.toFixed(1).replace('.', ',');
+      if (g.phase === 'jack') {
+        var ok = d >= JACK_MIN && d <= JACK_MAX;
+        return { text: 'Kokonet ' + dm + ' m — ' + (ok ? 'jarak sah (6–10 m)' : 'harus 6–10 m!'), bad: !ok };
+      }
+      if (mode === 'shoot') return { text: 'Shooting — target ' + dm + ' m, tembakan datar dan keras', bad: false };
+      var st = pointStop(t.x, t.y);
+      var sd = dist(st.x, st.y, COURT.launchX, COURT.launchY);
+      var pct = Math.round(clamp(sd / 14.2, 0, 1) * 100);
+      return { text: 'Kekuatan ' + pct + '% · titik jatuh ' + dm + ' m · berhenti ± ' + sd.toFixed(1).replace('.', ',') + ' m', bad: false };
+    }
+
+    /* ============================================================
+       VIEW 2D — canvas, lapangan datar dari atas.
+       ============================================================ */
+    function View2D(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.game = null;
+      this.mode = 'point';
+      this.aiming = false;
+      this.aimPoint = null;
+      this.chip = canvas.parentElement ? canvas.parentElement.querySelector('[data-role="aimChip"]') : null;
+      this.speckles = [];
+      for (var i = 0; i < 380; i++) {
+        this.speckles.push({ x: (Math.random() * 2 - 1) * COURT.halfW, y: Math.random() * COURT.len, r: Math.random() * 1.6 + 0.5, a: Math.random() * 0.16 + 0.04 });
+      }
+      this.speckles2 = [];
+      for (i = 0; i < 240; i++) {
+        this.speckles2.push({ x: (Math.random() * 2 - 1) * COURT.halfW, y: Math.random() * COURT.len, r: Math.random() * 1.3 + 0.4, a: Math.random() * 0.13 + 0.03 });
+      }
+      this.patches = [];
+      for (i = 0; i < 26; i++) {
+        this.patches.push({ x: (Math.random() * 2 - 1) * COURT.halfW * 0.9, y: Math.random() * COURT.len, r: Math.random() * 0.55 + 0.3, a: Math.random() * 0.07 + 0.03 });
+      }
+      var self = this;
+      canvas.addEventListener('pointerdown', function (e) { self.pointer(e, 'down'); });
+      canvas.addEventListener('pointermove', function (e) { self.pointer(e, 'move'); });
+      canvas.addEventListener('pointerup', function (e) { self.pointer(e, 'up'); });
+      canvas.addEventListener('pointercancel', function () { self.aiming = false; self.aimPoint = null; });
+    }
+    View2D.prototype.attach = function (game) { this.game = game; };
+    View2D.prototype.onStateChange = function () { if (!this.game || this.game.phase !== 'rolling') { this.aiming = false; this.aimPoint = null; } };
+    View2D.prototype.metrics = function () {
+      var w = this.canvas.width, h = this.canvas.height;
+      var ppm = Math.min(w / (COURT.halfW * 2 + 1.2), h / (COURT.len + 1.2));
+      return { w: w, h: h, ppm: ppm, cx: w / 2, base: h - 0.6 * ppm };
+    };
+    View2D.prototype.toPlane = function (e) {
+      var rect = this.canvas.getBoundingClientRect();
+      var m = this.metrics();
+      var px = (e.clientX - rect.left) * (this.canvas.width / rect.width);
+      var py = (e.clientY - rect.top) * (this.canvas.height / rect.height);
+      return { x: (px - m.cx) / m.ppm, y: (m.base - py) / m.ppm };
+    };
+    View2D.prototype.pointer = function (e, kind) {
+      ensureAudio();
+      var g = this.game;
+      var canAim = g && (g.phase === 'jack' || g.phase === 'play') && g.turn === 'P' && !g.rolling;
+      if (kind === 'down') {
+        if (!canAim) return;
+        this.aiming = true;
+        this.aimPoint = this.toPlane(e);
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      } else if (kind === 'move') {
+        if (this.aiming) this.aimPoint = this.toPlane(e);
+      } else if (kind === 'up') {
+        if (!this.aiming || !this.aimPoint) { this.aiming = false; return; }
+        this.aiming = false;
+        var t = this.aimPoint; this.aimPoint = null;
+        if (dist(t.x, t.y, COURT.launchX, COURT.launchY) < 0.35) return;
+        if (g.phase === 'jack') { g.throwToward(t.x, t.y, 0); return; }
+        if (this.mode === 'shoot') {
+          // ketuk tepat di bosi musuh = tembak bosi itu; selain itu tembak ke titik itu
+          var tgt = null;
+          for (var i = 0; i < g.boules.length; i++) {
+            var b = g.boules[i];
+            if (b.owner === 'C' && !b.out && dist(t.x, t.y, b.x, b.y) < 0.5) { tgt = b; break; }
+          }
+          if (tgt) g.throwShoot(tgt.x, tgt.y); else g.throwShoot(t.x, t.y);
+        } else {
+          g.throwPoint(t.x, t.y);
+        }
+      }
+    };
+    View2D.prototype.frame = function (dt) {
+      var g = this.game; if (!g) return;
+      /* fisika dijalankan sekali per frame oleh loop utama (satu Game untuk kedua tampilan) */
+      var ctx = this.ctx, m = this.metrics();
+      var X = function (x) { return m.cx + x * m.ppm; };
+      var Y = function (y) { return m.base - y * m.ppm; };
+      // rumput di sekeliling lapangan
+      ctx.fillStyle = '#679351'; ctx.fillRect(0, 0, m.w, m.h);
+      ctx.fillStyle = 'rgba(0,0,0,0.05)';
+      for (var gy = 0; gy < m.h; gy += 46) ctx.fillRect(0, gy, m.w, 23);
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      for (gy = 23; gy < m.h; gy += 46) ctx.fillRect(0, gy, m.w, 10);
+      // bingkai balok kayu
+      var bx0 = X(-COURT.halfW - 0.28), bx1 = X(COURT.halfW + 0.28), by0 = Y(COURT.len + 0.28), by1 = Y(-0.28);
+      ctx.fillStyle = '#8a6844'; ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+      ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(bx0, by1 - 5, bx1 - bx0, 5); ctx.fillRect(bx1 - 5, by0, 5, by1 - by0);
+      ctx.fillStyle = 'rgba(255,235,200,0.20)'; ctx.fillRect(bx0, by0, bx1 - bx0, 4); ctx.fillRect(bx0, by0, 4, by1 - by0);
+      ctx.strokeStyle = 'rgba(60,38,16,0.6)'; ctx.lineWidth = 2; ctx.strokeRect(bx0, by0, bx1 - bx0, by1 - by0);
+      // permukaan kerikil
+      var cx0 = X(-COURT.halfW), cx1 = X(COURT.halfW), cy0 = Y(COURT.len), cy1 = Y(0);
+      ctx.fillStyle = '#d9bc85'; ctx.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0);
+      for (var pi = 0; pi < this.patches.length; pi++) {
+        var pt = this.patches[pi];
+        ctx.fillStyle = 'rgba(120,88,40,' + pt.a + ')';
+        ctx.beginPath(); ctx.ellipse(X(pt.x), Y(pt.y), pt.r * m.ppm, pt.r * m.ppm * 0.62, 0, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(90,60,20,0.5)';
+      for (var i = 0; i < this.speckles.length; i++) {
+        var s = this.speckles[i];
+        ctx.globalAlpha = s.a;
+        ctx.beginPath(); ctx.arc(X(s.x), Y(s.y), s.r, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,246,220,0.6)';
+      for (i = 0; i < this.speckles2.length; i++) {
+        var s2 = this.speckles2[i];
+        ctx.globalAlpha = s2.a;
+        ctx.beginPath(); ctx.arc(X(s2.x), Y(s2.y), s2.r, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // pita zona sah kokonet: 6–10 meter dari lingkaran lempar
+      ctx.fillStyle = 'rgba(30,122,70,0.10)';
+      ctx.fillRect(cx0, Y(COURT.launchY + 10), cx1 - cx0, Y(COURT.launchY + 6) - Y(COURT.launchY + 10));
+      // garis pinggir = batas out
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 3;
+      ctx.strokeRect(cx0, cy0, cx1 - cx0, cy1 - cy0);
+      ctx.beginPath(); ctx.moveTo(cx0, Y(COURT.launchY + 10)); ctx.lineTo(cx1, Y(COURT.launchY + 10)); ctx.stroke();
+      ctx.setLineDash([8, 8]); ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath(); ctx.moveTo(cx0, Y(COURT.launchY + 6)); ctx.lineTo(cx1, Y(COURT.launchY + 6)); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(90,60,20,0.6)';
+      ctx.font = '600 ' + Math.round(m.ppm * 0.34) + 'px Archivo, sans-serif';
+      ctx.fillText('10 m', cx0 + 8, Y(COURT.launchY + 10) - 8);
+      ctx.fillText('6 m', cx0 + 8, Y(COURT.launchY + 6) - 8);
+      // lingkaran lempar
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(X(COURT.launchX), Y(COURT.launchY), 0.5 * m.ppm, 0, 7); ctx.stroke();
+      // garis ukur: akhir ronde ke SEMUA bosi (+ label jarak), saat main ke bosi terdekat saja
+      if (g.jack && g.boules.length && (g.phase === 'roundover' || g.phase === 'matchover')) {
+        for (i = 0; i < g.boules.length; i++) {
+          var rb = g.boules[i];
+          if (rb.out) continue;
+          var rd2 = dist(rb.x, rb.y, g.jack.x, g.jack.y);
+          var rc = rb.owner === 'P' ? '#2057c9' : '#c23b2a';
+          ctx.strokeStyle = rc; ctx.lineWidth = 2; ctx.globalAlpha = 0.8;
+          ctx.beginPath(); ctx.moveTo(X(g.jack.x), Y(g.jack.y)); ctx.lineTo(X(rb.x), Y(rb.y)); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.font = '700 ' + Math.round(m.ppm * 0.34) + 'px Archivo, sans-serif';
+          var rlab = Math.round(rd2 * 100) + ' cm';
+          var rmx = (X(g.jack.x) + X(rb.x)) / 2 + 6, rmy = (Y(g.jack.y) + Y(rb.y)) / 2 - 6;
+          ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(24,33,25,0.75)';
+          ctx.strokeText(rlab, rmx, rmy);
+          ctx.fillStyle = '#ffffff'; ctx.fillText(rlab, rmx, rmy);
+        }
+      } else if (g.jack && g.boules.length && g.phase !== 'rolling') {
+        var hold = g.holder(), best = null;
+        for (i = 0; i < g.boules.length; i++) {
+          if (g.boules[i].owner !== hold || g.boules[i].out) continue;
+          var d = dist(g.boules[i].x, g.boules[i].y, g.jack.x, g.jack.y);
+          if (!best || d < best.d) best = { b: g.boules[i], d: d };
+        }
+        if (best) {
+          ctx.strokeStyle = hold === 'P' ? '#2057c9' : '#c23b2a'; ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath(); ctx.moveTo(X(g.jack.x), Y(g.jack.y)); ctx.lineTo(X(best.b.x), Y(best.b.y)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = hold === 'P' ? '#2057c9' : '#c23b2a';
+          ctx.font = '700 ' + Math.round(m.ppm * 0.36) + 'px Archivo, sans-serif';
+          var label = Math.round(best.d * 100) + ' cm';
+          ctx.fillText(label, (X(g.jack.x) + X(best.b.x)) / 2 + 8, (Y(g.jack.y) + Y(best.b.y)) / 2 - 8);
+          ctx.strokeStyle = hold === 'P' ? '#2057c9' : '#c23b2a'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(X(best.b.x), Y(best.b.y), (BOULE_R + 0.09) * m.ppm, 0, 7); ctx.stroke();
+        }
+      }
+      // bidikan
+      if (this.aiming && this.aimPoint && (g.phase === 'jack' || g.phase === 'play') && g.turn === 'P') {
+        var t = this.aimPoint;
+        var lx = X(COURT.launchX), ly = Y(COURT.launchY);
+        var shooting = this.mode === 'shoot' && g.phase === 'play';
+        // cari bosi musuh yang sedang ditarget dalam mode Shooting
+        var tgtB = null;
+        if (shooting) for (i = 0; i < g.boules.length; i++) {
+          if (g.boules[i].owner === 'C' && !g.boules[i].out && dist(t.x, t.y, g.boules[i].x, g.boules[i].y) < 0.5) { tgtB = g.boules[i]; break; }
+        }
+        ctx.strokeStyle = shooting ? 'rgba(194,59,42,0.8)' : 'rgba(24,33,25,0.7)'; ctx.lineWidth = 3;
+        ctx.setLineDash([10, 7]);
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(X(tgtB ? tgtB.x : t.x), Y(tgtB ? tgtB.y : t.y)); ctx.stroke();
+        ctx.setLineDash([]);
+        if (!shooting && g.phase === 'play') {
+          // titik-titik lintasan melambung: makin besar titiknya, makin tinggi bosi di udara
+          for (var di = 1; di < 8; di++) {
+            var dp = di / 8;
+            var dh = 4 * dp * (1 - dp);
+            ctx.fillStyle = 'rgba(212,58,38,' + (0.22 + 0.5 * dh) + ')';
+            ctx.beginPath();
+            ctx.arc(X(COURT.launchX + (t.x - COURT.launchX) * dp), Y(COURT.launchY + (t.y - COURT.launchY) * dp), 2 + 4.5 * dh, 0, 7);
+            ctx.fill();
+          }
+        }
+        if (shooting) {
+          // tanda bidik di target
+          var cxT = X(tgtB ? tgtB.x : t.x), cyT = Y(tgtB ? tgtB.y : t.y), crT = (BOULE_R + 0.14) * m.ppm;
+          ctx.strokeStyle = '#c23b2a'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(cxT, cyT, crT, 0, 7); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cxT - crT - 6, cyT); ctx.lineTo(cxT - crT + 8, cyT);
+          ctx.moveTo(cxT + crT - 8, cyT); ctx.lineTo(cxT + crT + 6, cyT);
+          ctx.moveTo(cxT, cyT - crT - 6); ctx.lineTo(cxT, cyT - crT + 8);
+          ctx.moveTo(cxT, cyT + crT - 8); ctx.lineTo(cxT, cyT + crT + 6);
+          ctx.stroke();
+        } else {
+          // cincin merah = titik jatuh; garis putus-putus lanjutan = gelinding ke titik berhenti
+          ctx.strokeStyle = '#d43a26'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(X(t.x), Y(t.y), (g.phase === 'jack' ? JACK_R : BOULE_R) * m.ppm, 0, 7); ctx.stroke();
+          ctx.beginPath(); ctx.arc(X(t.x), Y(t.y), 4, 0, 7); ctx.fillStyle = '#d43a26'; ctx.fill();
+          if (g.phase === 'play') {
+            var st = pointStop(t.x, t.y);
+            ctx.strokeStyle = 'rgba(212,58,38,0.65)'; ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 6]);
+            ctx.beginPath(); ctx.moveTo(X(t.x), Y(t.y)); ctx.lineTo(X(st.x), Y(st.y)); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle = 'rgba(24,33,25,0.75)';
+            ctx.beginPath(); ctx.arc(X(st.x), Y(st.y), BOULE_R * m.ppm * 0.7, 0, 7); ctx.stroke();
+          }
+        }
+      }
+      // bosi berikutnya di lingkaran
+      if ((g.phase === 'jack' || g.phase === 'play') && !g.rolling) {
+        ctx.globalAlpha = 0.55;
+        if (g.phase === 'jack') this.drawBall(X(COURT.launchX), Y(COURT.launchY), JACK_R * m.ppm, '#e07b24', null);
+        else this.drawBall(X(COURT.launchX), Y(COURT.launchY), BOULE_R * m.ppm, '#cfd4da', g.turn === 'P' ? '#2057c9' : '#c23b2a');
+        ctx.globalAlpha = 1;
+      }
+      // bosi + kokonet (bosi melambung digambar terangkat dari bayangannya)
+      for (i = 0; i < g.boules.length; i++) {
+        var b = g.boules[i];
+        var lift = (b.z || 0) * m.ppm * 0.55;
+        ctx.globalAlpha = b.out ? 0.45 : 1;
+        this.drawBall(X(b.x), Y(b.y) - lift, BOULE_R * m.ppm * (1 + (b.z || 0) * 0.12), '#cfd4da', b.owner === 'P' ? '#2057c9' : '#c23b2a');
+        ctx.globalAlpha = 1;
+        if (b.out) {
+          ctx.strokeStyle = '#c23b2a'; ctx.lineWidth = 3;
+          var ox = X(b.x), oy = Y(b.y) - lift, orad = BOULE_R * m.ppm * 0.62;
+          ctx.beginPath();
+          ctx.moveTo(ox - orad, oy - orad); ctx.lineTo(ox + orad, oy + orad);
+          ctx.moveTo(ox + orad, oy - orad); ctx.lineTo(ox - orad, oy + orad);
+          ctx.stroke();
+        }
+      }
+      if (g.jack) {
+        ctx.globalAlpha = g.jack.out ? 0.45 : 1;
+        this.drawBall(X(g.jack.x), Y(g.jack.y), JACK_R * m.ppm, '#e07b24', null);
+        ctx.globalAlpha = 1;
+      }
+      // chip kekuatan + jarak saat membidik
+      if (this.chip) {
+        var aimingNow = this.aiming && this.aimPoint && (g.phase === 'jack' || g.phase === 'play') && g.turn === 'P';
+        if (aimingNow) {
+          var info = aimChipText(g, this.mode, this.aimPoint);
+          if (this.chip.textContent !== info.text) this.chip.textContent = info.text;
+          this.chip.classList.add('show');
+          this.chip.classList.toggle('bad', info.bad);
+        } else this.chip.classList.remove('show');
+      }
+    };
+    View2D.prototype.drawBall = function (x, y, r, base, ring) {
+      var ctx = this.ctx;
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.ellipse(x + r * 0.25, y + r * 0.4, r * 0.95, r * 0.5, 0, 0, 7); ctx.fill();
+      var gr = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.15, x, y, r);
+      if (base === '#e07b24') { gr.addColorStop(0, '#ffb066'); gr.addColorStop(1, '#c05f10'); }
+      else { gr.addColorStop(0, '#f4f6f8'); gr.addColorStop(0.55, '#c3cad2'); gr.addColorStop(1, '#878e97'); }
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      if (ring) {
+        ctx.strokeStyle = ring; ctx.lineWidth = Math.max(3, r * 0.3);
+        ctx.beginPath(); ctx.arc(x, y, r * 0.68, 0, 7); ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    };
+
+    /* ============================================================
+       VIEW 3D — three.js, sudut pandang dari belakang pelempar.
+       Bidang game (x, y) dipetakan ke dunia (x, z): z = y.
+       ============================================================ */
+    function View3D(canvas) {
+      this.canvas = canvas;
+      this.game = null;
+      this.mode = 'point';
+      this.aiming = false;
+      this.aimPoint = null;
+      this.chip = canvas.parentElement ? canvas.parentElement.querySelector('[data-role="aimChip"]') : null;
+      this.ready = false;
+      this.meshes = { boules: [], jack: null };
+      this.raycaster = null;
+      var self = this;
+      canvas.addEventListener('pointerdown', function (e) { self.pointer(e, 'down'); });
+      canvas.addEventListener('pointermove', function (e) { self.pointer(e, 'move'); });
+      canvas.addEventListener('pointerup', function (e) { self.pointer(e, 'up'); });
+      canvas.addEventListener('pointercancel', function () { self.aiming = false; self.aimPoint = null; });
+    }
+    View3D.prototype.attach = function (game) { this.game = game; };
+    View3D.prototype.onStateChange = function () { if (!this.game || this.game.phase !== 'rolling') { this.aiming = false; this.aimPoint = null; } };
+    View3D.prototype.init = function () {
+      if (this.ready) return true;
+      if (!window.THREE) return false;
+      var THREE = window.THREE;
+      var renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      this.renderer = renderer;
+      var scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x9fc3e0);
+      scene.fog = new THREE.Fog(0xa8c8de, 30, 60);
+      this.scene = scene;
+      var pmrem = new THREE.PMREMGenerator(renderer);
+      if (THREE.RoomEnvironment) { try { scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture; } catch (e) {} }
+      var camera = new THREE.PerspectiveCamera(55, 560 / 754, 0.1, 120);
+      camera.position.set(0, 3.4, -3.6);
+      camera.lookAt(0, 0.3, 8.5);
+      this.camera = camera;
+      var hemi = new THREE.HemisphereLight(0xd8ecff, 0x8a7a5a, 0.55);
+      scene.add(hemi);
+      var sun = new THREE.DirectionalLight(0xfff2dd, 1.35);
+      sun.position.set(8, 15, 4);
+      sun.target.position.set(0, 0, 7.5);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.camera.left = -14; sun.shadow.camera.right = 14;
+      sun.shadow.camera.top = 14; sun.shadow.camera.bottom = -14;
+      sun.shadow.camera.far = 50;
+      sun.shadow.bias = -0.0004;
+      scene.add(sun);
+      scene.add(sun.target);
+      // tanah rumput
+      var grass = new THREE.Mesh(
+        new THREE.PlaneGeometry(90, 90),
+        new THREE.MeshStandardMaterial({ color: 0x5d8a42, roughness: 1, metalness: 0, envMapIntensity: 0.3 })
+      );
+      grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.06, 10);
+      grass.receiveShadow = true;
+      scene.add(grass);
+      // lempeng lapangan + tekstur pasir dari canvas
+      var tex = this.courtTexture();
+      var slab = new THREE.Mesh(
+        new THREE.BoxGeometry(4.5, 0.12, 15.6),
+        new THREE.MeshStandardMaterial({ color: 0xa8895a, roughness: 1, metalness: 0, envMapIntensity: 0.3 })
+      );
+      slab.position.set(0, -0.03, COURT.len / 2);
+      slab.receiveShadow = true;
+      scene.add(slab);
+      var top = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.5, 15.6),
+        new THREE.MeshStandardMaterial({ map: tex, color: 0xd8c096, roughness: 1, metalness: 0, envMapIntensity: 0.3 })
+      );
+      top.rotation.x = -Math.PI / 2; top.position.set(0, 0.032, COURT.len / 2);
+      top.receiveShadow = true;
+      scene.add(top);
+      // balok kayu di keempat sisi lapangan (garis pinggir fisik)
+      var woodMat = new THREE.MeshStandardMaterial({ color: 0x8a6844, roughness: 0.9, metalness: 0, envMapIntensity: 0.3 });
+      var woodDark = new THREE.MeshStandardMaterial({ color: 0x6f5133, roughness: 0.95, metalness: 0, envMapIntensity: 0.3 });
+      var mkBeam = function (w, d, x, z, mat) {
+        var beam = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, d), mat || woodMat);
+        beam.position.set(x, 0.08, z);
+        beam.castShadow = true; beam.receiveShadow = true;
+        scene.add(beam);
+      };
+      mkBeam(5.1, 0.3, 0, -0.42);
+      mkBeam(5.1, 0.3, 0, COURT.len + 0.42, woodDark);
+      mkBeam(0.3, 15.9, -2.4, COURT.len / 2);
+      mkBeam(0.3, 15.9, 2.4, COURT.len / 2, woodDark);
+      // pepohonan di sekeliling
+      var trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 1 });
+      var leafMats = [0x4e7d3a, 0x5d8a42, 0x3f6d31].map(function (c) {
+        return new THREE.MeshStandardMaterial({ color: c, roughness: 1, envMapIntensity: 0.25 });
+      });
+      var treePos = [[-5.5, 3], [5.6, 4.5], [-6.2, 9], [6.4, 10.5], [-5.2, 14.5], [5.4, 15.5], [-7.5, 18], [7.6, 18.5], [-3.8, 20], [3.9, 20.5], [0, 22], [-9, 12], [9.2, 7]];
+      for (var ti = 0; ti < treePos.length; ti++) {
+        var tp = treePos[ti], th = 1.5 + (ti % 4) * 0.35;
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, th, 8), trunkMat);
+        trunk.position.set(tp[0], th / 2, tp[1]); trunk.castShadow = true;
+        scene.add(trunk);
+        var crown = new THREE.Mesh(new THREE.SphereGeometry(1.05 + (ti % 3) * 0.3, 14, 10), leafMats[ti % 3]);
+        crown.position.set(tp[0], th + 0.95, tp[1]); crown.castShadow = true;
+        crown.scale.y = 1.2;
+        scene.add(crown);
+        var crown2 = new THREE.Mesh(new THREE.SphereGeometry(0.7 + (ti % 2) * 0.2, 12, 9), leafMats[(ti + 1) % 3]);
+        crown2.position.set(tp[0] + 0.65, th + 0.55, tp[1] + 0.3); crown2.castShadow = true;
+        scene.add(crown2);
+      }
+      // rumah-rumah di latar ujung lapangan
+      var wallMat = new THREE.MeshStandardMaterial({ color: 0xd9cbb2, roughness: 0.95, envMapIntensity: 0.25 });
+      var roofMat = new THREE.MeshStandardMaterial({ color: 0xa2543a, roughness: 0.9, envMapIntensity: 0.25 });
+      var mkHouse = function (x, z, w, hgt, d, wm) {
+        var house = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, d), wm);
+        house.position.set(x, hgt / 2, z); house.castShadow = true;
+        scene.add(house);
+        var roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, hgt * 0.55, 4), roofMat);
+        roof.position.set(x, hgt + hgt * 0.27, z); roof.rotation.y = Math.PI / 4; roof.castShadow = true;
+        scene.add(roof);
+      };
+      mkHouse(-6.5, 21.5, 4.2, 2.8, 3.4, wallMat);
+      mkHouse(5.8, 22.5, 5, 3.2, 3.8, wallMat);
+      mkHouse(0.5, 25, 4.6, 3, 3.6, wallMat);
+      // penanda bidikan: cincin merah = titik jatuh, cincin kecil = perkiraan berhenti
+      var aimMat = new THREE.LineBasicMaterial({ color: 0x182119, transparent: true, opacity: 0.8 });
+      var aimGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      this.aimLine = new THREE.Line(aimGeo, aimMat);
+      this.aimLine.visible = false; this.aimLine.renderOrder = 3;
+      scene.add(this.aimLine);
+      this.aimRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.15, 0.23, 40),
+        new THREE.MeshBasicMaterial({ color: 0xd43a26, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+      );
+      this.aimRing.rotation.x = -Math.PI / 2; this.aimRing.visible = false; this.aimRing.renderOrder = 3;
+      scene.add(this.aimRing);
+      this.stopRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.1, 0.16, 36),
+        new THREE.MeshBasicMaterial({ color: 0x182119, transparent: true, opacity: 0.7, side: THREE.DoubleSide })
+      );
+      this.stopRing.rotation.x = -Math.PI / 2; this.stopRing.visible = false; this.stopRing.renderOrder = 3;
+      scene.add(this.stopRing);
+      // pratinjau lintasan: busur melengkung ke titik jatuh + garis gelinding ke titik berhenti
+      var arcGeo = new THREE.BufferGeometry();
+      arcGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(25 * 3), 3));
+      this.arcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+      this.arcLine.visible = false; this.arcLine.renderOrder = 4; this.arcLine.frustumCulled = false;
+      scene.add(this.arcLine);
+      var rollGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      this.rollLine = new THREE.Line(rollGeo, new THREE.LineDashedMaterial({ color: 0xd43a26, dashSize: 0.16, gapSize: 0.11, transparent: true, opacity: 0.95 }));
+      this.rollLine.visible = false; this.rollLine.renderOrder = 4; this.rollLine.frustumCulled = false;
+      scene.add(this.rollLine);
+      this.aimLine.frustumCulled = false;
+      // garis ukur kokonet → bosi (saat main: bosi terdekat; akhir ronde: semua + label jarak)
+      this.measureLines = [];
+      this.measureLabels = [];
+      for (var mli = 0; mli < BOULES_EACH * 2; mli++) {
+        var mlGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+        var ml = new THREE.Line(mlGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+        ml.visible = false; ml.renderOrder = 4; ml.frustumCulled = false;
+        scene.add(ml); this.measureLines.push(ml);
+        var spr = this.makeLabelSprite();
+        spr.visible = false; spr.renderOrder = 5;
+        scene.add(spr); this.measureLabels.push(spr);
+      }
+      // bola bidik berikutnya
+      this.ghost = new THREE.Mesh(
+        new THREE.SphereGeometry(BOULE_R, 28, 20),
+        new THREE.MeshStandardMaterial({ color: 0xd7dee8, metalness: 0.85, roughness: 0.35, transparent: true, opacity: 0.55 })
+      );
+      this.ghost.castShadow = true;
+      scene.add(this.ghost);
+      this.raycaster = new THREE.Raycaster();
+      this.groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      this.ready = true;
+      this.resize();
+      return true;
+    };
+    View3D.prototype.makeLabelSprite = function () {
+      var THREE = window.THREE;
+      var cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 72;
+      var tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+      spr.scale.set(1.2, 0.34, 1);
+      spr.userData.cv = cv; spr.userData.tex = tex; spr.userData.key = '';
+      return spr;
+    };
+    View3D.prototype.setLabel = function (spr, text, color) {
+      var key = text + '|' + color;
+      if (spr.userData.key === key) return;
+      spr.userData.key = key;
+      var c = spr.userData.cv.getContext('2d');
+      c.clearRect(0, 0, 256, 72);
+      c.fillStyle = 'rgba(14,20,14,0.82)';
+      c.beginPath();
+      if (c.roundRect) c.roundRect(28, 8, 200, 56, 14); else c.rect(28, 8, 200, 56);
+      c.fill();
+      c.fillStyle = color;
+      c.beginPath(); c.arc(58, 36, 10, 0, 7); c.fill();
+      c.fillStyle = '#ffffff';
+      c.font = '700 34px Archivo, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(text, 142, 38);
+      spr.userData.tex.needsUpdate = true;
+    };
+    View3D.prototype.courtTexture = function () {
+      var THREE = window.THREE;
+      var cv = document.createElement('canvas');
+      cv.width = 450; cv.height = 1560;
+      var c = cv.getContext('2d');
+      c.fillStyle = '#d9b878'; c.fillRect(0, 0, 450, 1560);
+      for (var i = 0; i < 2600; i++) {
+        c.fillStyle = 'rgba(90,60,20,' + (Math.random() * 0.18 + 0.03) + ')';
+        c.beginPath(); c.arc(Math.random() * 450, Math.random() * 1560, Math.random() * 2 + 0.5, 0, 7); c.fill();
+      }
+      for (i = 0; i < 900; i++) {
+        c.fillStyle = 'rgba(255,244,214,' + (Math.random() * 0.14 + 0.03) + ')';
+        c.beginPath(); c.arc(Math.random() * 450, Math.random() * 1560, Math.random() * 1.6 + 0.4, 0, 7); c.fill();
+      }
+      // bercak tanah besar yang lembut + bintik terang, supaya kerikil terasa nyata
+      for (i = 0; i < 60; i++) {
+        c.fillStyle = 'rgba(120,88,40,' + (Math.random() * 0.07 + 0.02) + ')';
+        c.beginPath(); c.ellipse(Math.random() * 450, Math.random() * 1560, Math.random() * 60 + 25, Math.random() * 90 + 40, 0, 0, 7); c.fill();
+      }
+      for (i = 0; i < 500; i++) {
+        c.fillStyle = 'rgba(255,250,235,' + (Math.random() * 0.25 + 0.08) + ')';
+        c.beginPath(); c.arc(Math.random() * 450, Math.random() * 1560, Math.random() * 2.4 + 0.8, 0, 7); c.fill();
+      }
+      var px = function (x) { return (x + 2.25) / 4.5 * 450; };
+      // Bidang tekstur terbalik sumbu panjangnya saat diputar: baris atas canvas
+      // (y=0) menempel ke ujung DEKAT lapangan (z=-0,3), jadi z kecil = y kecil.
+      // (Sebelumnya terbalik: lingkaran lempar tergambar di ujung jauh lapangan.)
+      var pz = function (z) { return (z + 0.3) / 15.6 * 1560; };
+      // pita zona sah kokonet 6–10 meter dari lingkaran lempar (z lingkaran = 1)
+      c.fillStyle = 'rgba(30,122,70,0.10)';
+      c.fillRect(px(-2), pz(7), px(2) - px(-2), pz(11) - pz(7));
+      c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = 5;
+      c.strokeRect(px(-2), pz(0), px(2) - px(-2), pz(15) - pz(0));
+      c.beginPath(); c.moveTo(px(-2), pz(11)); c.lineTo(px(2), pz(11)); c.stroke();
+      c.setLineDash([14, 12]); c.strokeStyle = 'rgba(255,255,255,0.55)';
+      c.beginPath(); c.moveTo(px(-2), pz(7)); c.lineTo(px(2), pz(7)); c.stroke();
+      c.setLineDash([]);
+      c.lineWidth = 6; c.strokeStyle = '#ffffff';
+      c.beginPath(); c.arc(px(0), pz(1), 0.5 / 4.5 * 450, 0, 7); c.stroke();
+      var tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = 4;
+      return tex;
+    };
+    View3D.prototype.bouleTexture = function (color) {
+      var THREE = window.THREE;
+      var cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 128;
+      var c = cv.getContext('2d');
+      var gr = c.createLinearGradient(0, 0, 0, 128);
+      gr.addColorStop(0, '#e8ecf0'); gr.addColorStop(0.5, '#c3cad2'); gr.addColorStop(1, '#9aa1a9');
+      c.fillStyle = gr; c.fillRect(0, 0, 256, 128);
+      c.fillStyle = 'rgba(40,44,48,0.55)';
+      c.fillRect(0, 26, 256, 5); c.fillRect(0, 96, 256, 5);
+      c.fillStyle = color;
+      c.fillRect(0, 56, 256, 16);
+      var tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    };
+    View3D.prototype.bouleMesh = function (owner) {
+      var THREE = window.THREE;
+      var mat = new THREE.MeshStandardMaterial({
+        map: this.bouleTexture(owner === 'P' ? '#2057c9' : '#c23b2a'),
+        metalness: 0.85, roughness: 0.34
+      });
+      var mesh = new THREE.Mesh(new THREE.SphereGeometry(BOULE_R, 36, 24), mat);
+      mesh.castShadow = true;
+      mesh.userData.prev = null;
+      return mesh;
+    };
+    View3D.prototype.resize = function () {
+      if (!this.ready) return;
+      var rect = this.canvas.getBoundingClientRect();
+      if (rect.width < 10) return;
+      this.renderer.setSize(rect.width, rect.height, false);
+      this.camera.aspect = rect.width / rect.height;
+      this.camera.updateProjectionMatrix();
+    };
+    View3D.prototype.toPlane = function (e) {
+      var rect = this.canvas.getBoundingClientRect();
+      var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      var ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      var v = new window.THREE.Vector3(nx, ny, 0.5).unproject(this.camera);
+      var dir = v.sub(this.camera.position).normalize();
+      var out = new window.THREE.Vector3();
+      var hit = this.raycaster.ray.set(this.camera.position, dir).intersectPlane(this.groundPlane, out);
+      if (!hit) return null;
+      return { x: out.x, y: out.z };
+    };
+    View3D.prototype.pointer = function (e, kind) {
+      ensureAudio();
+      if (!this.ready) return;
+      var g = this.game;
+      var canAim = g && (g.phase === 'jack' || g.phase === 'play') && g.turn === 'P' && !g.rolling;
+      if (kind === 'down') {
+        if (!canAim) return;
+        var p = this.toPlane(e);
+        if (!p) return;
+        this.aiming = true; this.aimPoint = p;
+        try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      } else if (kind === 'move') {
+        if (this.aiming) { var p2 = this.toPlane(e); if (p2) this.aimPoint = p2; }
+      } else if (kind === 'up') {
+        if (!this.aiming || !this.aimPoint) { this.aiming = false; return; }
+        this.aiming = false;
+        var t = this.aimPoint; this.aimPoint = null;
+        if (dist(t.x, t.y, COURT.launchX, COURT.launchY) < 0.35) return;
+        if (g.phase === 'jack') { g.throwToward(t.x, t.y, 0); return; }
+        if (this.mode === 'shoot') {
+          var tgt = null;
+          for (var i = 0; i < g.boules.length; i++) {
+            var b = g.boules[i];
+            if (b.owner === 'C' && !b.out && dist(t.x, t.y, b.x, b.y) < 0.6) { tgt = b; break; }
+          }
+          if (tgt) g.throwShoot(tgt.x, tgt.y); else g.throwShoot(t.x, t.y);
+        } else {
+          g.throwPoint(t.x, t.y);
+        }
+      }
+    };
+    View3D.prototype.syncMesh = function (mesh, b) {
+      var THREE = window.THREE;
+      if (mesh.userData.prev) {
+        var dx = b.x - mesh.userData.prev.x, dz = b.y - mesh.userData.prev.y;
+        var d = Math.sqrt(dx * dx + dz * dz);
+        if (d > 0.0001) {
+          var axis = new THREE.Vector3(dz / d, 0, -dx / d);
+          mesh.rotateOnWorldAxis(axis, d / b.r);
+        }
+      }
+      mesh.position.set(b.x, b.r + 0.03 + (b.z || 0), b.y);
+      mesh.userData.prev = { x: b.x, y: b.y };
+    };
+    View3D.prototype.frame = function (dt) {
+      if (!this.ready) return;
+      var g = this.game; if (!g) return;
+      /* fisika dijalankan sekali per frame oleh loop utama (satu Game untuk kedua tampilan) */
+      var THREE = window.THREE;
+      // bosi
+      while (this.meshes.boules.length < g.boules.length) {
+        var m = this.bouleMesh(g.boules[this.meshes.boules.length].owner);
+        this.meshes.boules.push(m); this.scene.add(m);
+      }
+      while (this.meshes.boules.length > g.boules.length) {
+        var old = this.meshes.boules.pop();
+        this.scene.remove(old);
+      }
+      for (var i = 0; i < g.boules.length; i++) this.syncMesh(this.meshes.boules[i], g.boules[i]);
+      // kokonet
+      if (g.jack) {
+        if (!this.meshes.jack) {
+          this.meshes.jack = new THREE.Mesh(
+            new THREE.SphereGeometry(JACK_R, 28, 20),
+            new THREE.MeshStandardMaterial({ color: 0xe07b24, roughness: 0.65, metalness: 0.05 })
+          );
+          this.meshes.jack.castShadow = true;
+          this.meshes.jack.userData.prev = null;
+          this.scene.add(this.meshes.jack);
+        }
+        this.syncMesh(this.meshes.jack, g.jack);
+      } else if (this.meshes.jack) {
+        this.scene.remove(this.meshes.jack);
+        this.meshes.jack = null;
+      }
+      // ghost bosi berikutnya
+      var showGhost = (g.phase === 'jack' || g.phase === 'play') && !g.rolling;
+      this.ghost.visible = showGhost;
+      if (showGhost) {
+        var isJack = g.phase === 'jack';
+        this.ghost.scale.setScalar(isJack ? JACK_R / BOULE_R : 1);
+        this.ghost.material.color.set(isJack ? 0xe07b24 : (g.turn === 'P' ? 0xbcd2f5 : 0xf0b8ae));
+        this.ghost.position.set(COURT.launchX, (isJack ? JACK_R : BOULE_R) + 0.03, COURT.launchY);
+      }
+      // bidikan
+      var showAim = this.aiming && this.aimPoint && (g.phase === 'jack' || g.phase === 'play') && g.turn === 'P';
+      this.aimLine.visible = !!showAim;
+      this.aimRing.visible = !!showAim;
+      this.arcLine.visible = false;
+      this.rollLine.visible = false;
+      var showStop = false;
+      if (showAim) {
+        var shooting = this.mode === 'shoot' && g.phase === 'play';
+        var ax = this.aimPoint.x, ay = this.aimPoint.y;
+        if (shooting) {
+          for (var si = 0; si < g.boules.length; si++) {
+            var sb = g.boules[si];
+            if (sb.owner === 'C' && !sb.out && dist(ax, ay, sb.x, sb.y) < 0.6) { ax = sb.x; ay = sb.y; break; }
+          }
+        }
+        var pos = this.aimLine.geometry.attributes.position;
+        pos.setXYZ(0, COURT.launchX, 0.06, COURT.launchY);
+        pos.setXYZ(1, ax, 0.06, ay);
+        pos.needsUpdate = true;
+        this.aimRing.material.color.set(shooting ? 0xc23b2a : 0xd43a26);
+        this.aimRing.position.set(ax, 0.05, ay);
+        var rr = g.phase === 'jack' ? JACK_R : BOULE_R;
+        this.aimRing.scale.setScalar(rr / 0.19);
+        if (!shooting && g.phase === 'play') {
+          var st = pointStop(this.aimPoint.x, this.aimPoint.y);
+          this.stopRing.position.set(st.x, 0.05, st.y);
+          showStop = true;
+          var rp = this.rollLine.geometry.attributes.position;
+          rp.setXYZ(0, this.aimPoint.x, 0.05, this.aimPoint.y);
+          rp.setXYZ(1, st.x, 0.05, st.y);
+          rp.needsUpdate = true;
+          this.rollLine.computeLineDistances();
+          this.rollLine.visible = true;
+        }
+        // busur lintasan melengkung dari lingkaran lempar ke titik jatuh
+        if (g.phase === 'play') {
+          var dd = dist(COURT.launchX, COURT.launchY, ax, ay);
+          var hh = shooting ? 0.16 : 0.55 + dd * 0.05;
+          var ap = this.arcLine.geometry.attributes.position;
+          for (var ai = 0; ai < 25; ai++) {
+            var pp = ai / 24;
+            ap.setXYZ(ai,
+              COURT.launchX + (ax - COURT.launchX) * pp,
+              BOULE_R + 0.03 + 4 * hh * pp * (1 - pp),
+              COURT.launchY + (ay - COURT.launchY) * pp);
+          }
+          ap.needsUpdate = true;
+          this.arcLine.visible = true;
+        }
+      }
+      this.stopRing.visible = showStop;
+      // bosi out dibuat redup
+      for (var oi = 0; oi < g.boules.length; oi++) {
+        var om = this.meshes.boules[oi];
+        if (om) { om.material.transparent = !!g.boules[oi].out; om.material.opacity = g.boules[oi].out ? 0.45 : 1; }
+      }
+      if (this.meshes.jack) { this.meshes.jack.material.transparent = !!(g.jack && g.jack.out); this.meshes.jack.material.opacity = (g.jack && g.jack.out) ? 0.45 : 1; }
+      // garis ukur: saat main ke bosi terdekat; akhir ronde ke semua bosi + label jaraknya
+      var roundDone = (g.phase === 'roundover' || g.phase === 'matchover');
+      var mList = [];
+      if (g.jack && g.phase !== 'rolling' && g.phase !== 'jack') {
+        for (var mi2 = 0; mi2 < g.boules.length; mi2++) {
+          var mb = g.boules[mi2];
+          if (mb.out) continue;
+          mList.push({ b: mb, d: dist(mb.x, mb.y, g.jack.x, g.jack.y) });
+        }
+        mList.sort(function (a2, b2) { return a2.d - b2.d; });
+        if (!roundDone) mList = mList.slice(0, 1);
+      }
+      for (var mli2 = 0; mli2 < this.measureLines.length; mli2++) {
+        var mlOn = mli2 < mList.length;
+        var mLine = this.measureLines[mli2], mSpr = this.measureLabels[mli2];
+        mLine.visible = mlOn;
+        mSpr.visible = mlOn && roundDone;
+        if (mlOn && g.jack) {
+          var ment = mList[mli2];
+          var mpos = mLine.geometry.attributes.position;
+          mpos.setXYZ(0, g.jack.x, 0.24, g.jack.y);
+          mpos.setXYZ(1, ment.b.x, 0.24, ment.b.y);
+          mpos.needsUpdate = true;
+          mLine.material.color.set(ment.b.owner === 'P' ? 0x7ea8f8 : 0xf0957f);
+          if (roundDone) {
+            mSpr.position.set((g.jack.x + ment.b.x) / 2, 0.62, (g.jack.y + ment.b.y) / 2);
+            this.setLabel(mSpr, Math.round(ment.d * 100) + ' cm', ment.b.owner === 'P' ? '#7ea8f8' : '#f0957f');
+          }
+        }
+      }
+      // chip kekuatan + jarak saat membidik
+      if (this.chip) {
+        if (showAim) {
+          var info3 = aimChipText(g, this.mode, this.aimPoint);
+          if (this.chip.textContent !== info3.text) this.chip.textContent = info3.text;
+          this.chip.classList.add('show');
+          this.chip.classList.toggle('bad', info3.bad);
+        } else this.chip.classList.remove('show');
+      }
+      this.drawMinimap();
+      this.renderer.render(this.scene, this.camera);
+    };
+    /* Peta lapangan kecil: posisi semua bosi dari atas. */
+    View3D.prototype.drawMinimap = function () {
+      if (!this.mmCtx) {
+        var cv = document.getElementById('gm-minimap');
+        if (!cv) return;
+        this.mmCtx = cv.getContext('2d');
+      }
+      var c = this.mmCtx, g = this.game; if (!g) return;
+      var W = 132, H = 180;
+      var MX = function (x) { return (x + 2.7) / 5.4 * W; };
+      var MY = function (y) { return H - (y + 0.6) / 16.2 * H; };
+      c.fillStyle = '#5d8a42'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#8a6844'; c.fillRect(MX(-2.28), MY(15.28), MX(2.28) - MX(-2.28), MY(-0.28) - MY(15.28));
+      c.fillStyle = '#d9bc85'; c.fillRect(MX(-2), MY(15), MX(2) - MX(-2), MY(0) - MY(15));
+      c.fillStyle = 'rgba(30,122,70,0.18)';
+      c.fillRect(MX(-2), MY(11), MX(2) - MX(-2), MY(7) - MY(11));
+      c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.5;
+      c.strokeRect(MX(-2), MY(15), MX(2) - MX(-2), MY(0) - MY(15));
+      c.beginPath(); c.arc(MX(COURT.launchX), MY(COURT.launchY), 5, 0, 7); c.stroke();
+      for (var i = 0; i < g.boules.length; i++) {
+        var b = g.boules[i];
+        c.globalAlpha = b.out ? 0.4 : 1;
+        c.fillStyle = b.owner === 'P' ? '#2057c9' : '#c23b2a';
+        c.beginPath(); c.arc(MX(b.x), MY(b.y), 4.6, 0, 7); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.2; c.stroke();
+        c.globalAlpha = 1;
+      }
+      if (g.jack) {
+        c.fillStyle = '#e07b24';
+        c.beginPath(); c.arc(MX(g.jack.x), MY(g.jack.y), 3.2, 0, 7); c.fill();
+        c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.stroke();
+      }
+    };
+
+    /* ============================================================
+       PASANG SEMUANYA + LOOP + TAB
+       ============================================================ */
+/* ---------- pengendali tab Game: SATU Game, dua tampilan (2D + 3D) ---------- */
+var GM_THREE_URLS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+];
+var gmState = { inited: false, game: null, view2d: null, view3d: null, activeView: '2d', viewPref: '3d', mode: 'point', threePromise: null, last: 0, panels: [] };
+
+function gmNotice(msg) {
+  var n = document.getElementById('gm-notice');
+  if (!n) return;
+  if (n.textContent !== msg) n.textContent = msg;
+  n.classList.remove('hidden');
+}
+function gmPanelEls(root) {
+  var o = { root: root, suffix: root.id === 'gm-st2d' ? '2d' : '3d' };
+  var roles = ['scoreP', 'scoreC', 'round', 'holder', 'status', 'dotsP', 'dotsC', 'cardP', 'cardC', 'overlay', 'ovTitle', 'ovText', 'ovBtn', 'throwBtn', 'resetBtn'];
+  for (var i = 0; i < roles.length; i++) o[roles[i]] = root.querySelector('[data-gm="' + roles[i] + '"]');
+  o.modeBtns = root.querySelectorAll('[data-gm-mode]');
+  return o;
+}
+function gmCanPlayerThrow() {
+  var g = gmState.game;
+  return g && (g.phase === 'jack' || g.phase === 'play') && g.turn === 'P';
+}
+function gmDots(left) {
+  var s = '';
+  for (var i = 0; i < BOULES_EACH; i++) s += '<i class="' + (i < left ? 'left' : 'spent') + '"></i>';
+  return s;
+}
+function gmRefresh() {
+  var g = gmState.game;
+  if (!g) return;
+  for (var pi = 0; pi < gmState.panels.length; pi++) {
+    var el = gmState.panels[pi];
+    el.scoreP.innerHTML = g.score.P + ' <small>/ 13</small>';
+    el.scoreC.innerHTML = g.score.C + ' <small>/ 13</small>';
+    el.round.textContent = g.round;
+    el.dotsP.innerHTML = gmDots(g.left.P);
+    el.dotsC.innerHTML = gmDots(g.left.C);
+    var hold = g.holder();
+    el.cardP.classList.toggle('holding', hold === 'P' && g.phase !== 'roundover' && g.phase !== 'matchover');
+    el.cardC.classList.toggle('holding', hold === 'C' && g.phase !== 'roundover' && g.phase !== 'matchover');
+    if (!g.jack || g.boules.length === 0) el.holder.textContent = 'Poin sementara: —';
+    else el.holder.textContent = 'Poin sementara: ' + nameOf(hold) + ' (terdekat ' + fmtCm(g.bestDist(hold)) + ')';
+    var outs = 0;
+    for (var oi = 0; oi < g.boules.length; oi++) if (g.boules[oi].out) outs++;
+    var msg;
+    if (g.phase === 'jack') {
+      if (g.turn === 'P') {
+        if (g.roundRestarted) msg = 'Kokonet terpental keluar garis — ronde diulang. Lempar kokonet lagi ke jarak 6–10 meter.';
+        else if (g.jackRetry) msg = g.jackRetryDist === -1 ? 'Kokonetnya keluar garis. Lempar ulang kokonetnya ke jarak 6–10 meter.' : 'Kokonet jatuh di ' + g.jackRetryDist.toFixed(1).replace('.', ',') + ' meter — harus 6–10 meter. Lempar ulang kokonetnya.';
+        else msg = 'Giliranmu melempar kokonet — arahkan ke jarak 6–10 meter ke depan (antara dua garis).';
+      } else msg = g.roundRestarted ? 'Kokonet terpental keluar garis — ronde diulang. Komputer melempar kokonet…' : 'Komputer melempar kokonet…';
+    } else if (g.phase === 'rolling') {
+      msg = 'Bosi meluncur…';
+    } else if (g.phase === 'play') {
+      if (g.turn === 'P') msg = (gmState.mode === 'shoot' ? 'Mode Shooting: ketuk bosi musuh untuk menembaknya langsung. ' : 'Mode Point: bidik titik jatuhnya, bosi akan menggelinding dari sana. ') + (g.boules.length ? 'Terdekat sekarang: ' + nameOf(hold) + ' (' + fmtCm(g.bestDist(hold)) + ').' : 'Lempar bosi pertamamu sedekat mungkin ke kokonet.');
+      else msg = 'Komputer sedang membidik…';
+      if (outs > 0) msg += ' ' + outs + ' bosi sudah out (keluar garis, tidak dihitung).';
+    } else if (g.phase === 'roundover' || g.phase === 'matchover') {
+      var r = g.lastResult;
+      if (r && r.winner) msg = nameOf(r.winner) + ' memenangkan ronde ' + g.round + ': +' + r.points + ' poin (bosi terdekat ' + fmtCm(r.winner === 'P' ? r.bestP : r.bestC) + ' vs ' + fmtCm(r.winner === 'P' ? r.bestC : r.bestP) + ').';
+      else msg = 'Ronde ' + g.round + ' selesai tanpa poin.';
+    }
+    el.status.textContent = msg;
+    var show = (g.phase === 'roundover' || g.phase === 'matchover');
+    el.overlay.classList.toggle('show', show);
+    el.overlay.classList.toggle('light', g.phase === 'roundover');
+    if (show) {
+      var r2 = g.lastResult;
+      if (g.phase === 'matchover') {
+        el.ovTitle.textContent = g.score.P >= WIN_SCORE ? 'Kamu menang pertandingan!' : 'Komputer menang pertandingan';
+        el.ovText.textContent = 'Skor akhir ' + g.score.P + ' — ' + g.score.C + '. ' + (r2 && r2.winner ? 'Ronde terakhir: ' + nameOf(r2.winner) + ' +' + r2.points + ' poin.' : '');
+        el.ovBtn.textContent = 'Main Lagi';
+      } else {
+        el.ovTitle.textContent = 'Ronde ' + g.round + ' selesai';
+        var distTxt = '';
+        if (g.jack) {
+          var dl = { P: [], C: [] };
+          for (var di2 = 0; di2 < g.boules.length; di2++) {
+            var db = g.boules[di2];
+            if (db.out) continue;
+            dl[db.owner].push(Math.round(dist(db.x, db.y, g.jack.x, g.jack.y) * 100));
+          }
+          dl.P.sort(function (a, b) { return a - b; });
+          dl.C.sort(function (a, b) { return a - b; });
+          var fmtL = function (arr) { return arr.length ? arr.map(function (v) { return v + ' cm'; }).join(' · ') : 'tidak ada bosi sah'; };
+          distTxt = ' Jarak ke kokonet — Kamu: ' + fmtL(dl.P) + '. Komputer: ' + fmtL(dl.C) + '.';
+        }
+        el.ovText.textContent = (r2 && r2.winner
+          ? nameOf(r2.winner) + ' dapat ' + r2.points + ' poin. Skor sementara ' + g.score.P + ' — ' + g.score.C + '. Pemenang ronde melempar kokonet duluan ronde berikutnya.'
+          : 'Tidak ada poin ronde ini. Skor tetap ' + g.score.P + ' — ' + g.score.C + '.') + distTxt;
+        el.ovBtn.textContent = 'Ronde Berikutnya';
+      }
+    }
+    el.throwBtn.disabled = !gmCanPlayerThrow();
+  }
+  if (gmState.view2d && gmState.view2d.onStateChange) gmState.view2d.onStateChange();
+  if (gmState.view3d && gmState.view3d.onStateChange) gmState.view3d.onStateChange();
+}
+function gmSetMode(m) {
+  gmState.mode = m;
+  if (gmState.view2d) gmState.view2d.mode = m;
+  if (gmState.view3d) gmState.view3d.mode = m;
+  document.querySelectorAll('[data-gm-mode]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-gm-mode') === m ? 'true' : 'false');
+  });
+  gmRefresh();
+}
+function gmThrowFromSliders(suffix) {
+  var g = gmState.game;
+  if (!gmCanPlayerThrow()) return;
+  var angEl = document.getElementById('gm-ang' + suffix), powEl = document.getElementById('gm-pow' + suffix);
+  var ang = parseFloat(angEl.value) * Math.PI / 180;
+  var pow = parseFloat(powEl.value) / 100;
+  var d = 1.6 + pow * 12.6;
+  var tx = COURT.launchX + Math.sin(ang) * d;
+  var ty = COURT.launchY + Math.cos(ang) * d;
+  if (g.phase === 'jack') g.throwToward(tx, ty, 0);
+  else if (gmState.mode === 'shoot') g.throwShoot(tx, ty);
+  else g.throwPoint(tx, ty);
+}
+function gmBindSliders(suffix) {
+  var ang = document.getElementById('gm-ang' + suffix), pow = document.getElementById('gm-pow' + suffix);
+  var angOut = document.getElementById('gm-ang' + suffix + 'Val'), powOut = document.getElementById('gm-pow' + suffix + 'Val');
+  var upd = function () {
+    angOut.textContent = ang.value + '°';
+    powOut.textContent = pow.value + '%';
+    var other = suffix === '2d' ? '3d' : '2d';
+    var a2 = document.getElementById('gm-ang' + other), p2 = document.getElementById('gm-pow' + other);
+    if (a2 && a2.value !== ang.value) { a2.value = ang.value; document.getElementById('gm-ang' + other + 'Val').textContent = ang.value + '°'; }
+    if (p2 && p2.value !== pow.value) { p2.value = pow.value; document.getElementById('gm-pow' + other + 'Val').textContent = pow.value + '%'; }
+  };
+  ang.addEventListener('input', upd);
+  pow.addEventListener('input', upd);
+  upd();
+}
+function gmEnsureThree() {
+  if (gmState.threePromise) return gmState.threePromise;
+  gmState.threePromise = new Promise(function (resolve) {
+    if (window.THREE) { resolve(true); return; }
+    var i = 0;
+    function coba() {
+      if (window.THREE) { resolve(true); return; }
+      if (i >= GM_THREE_URLS.length) { resolve(false); return; }
+      var src = GM_THREE_URLS[i++];
+      var done = false;
+      var s = document.createElement('script');
+      var timer = setTimeout(function () { if (!done) { done = true; coba(); } }, 20000);
+      s.onload = function () { if (done) return; done = true; clearTimeout(timer); if (window.THREE) resolve(true); else coba(); };
+      s.onerror = function () { if (done) return; done = true; clearTimeout(timer); coba(); };
+      s.src = src;
+      document.head.appendChild(s);
+    }
+    coba();
+  });
+  return gmState.threePromise;
+}
+function gmTryInit3d() {
+  if (!window.THREE || !gmState.view3d) return false;
+  try { gmState.view3d.init(); } catch (e) { return false; }
+  return !!gmState.view3d.ready;
+}
+function gmShowView(which) {
+  gmState.activeView = which;
+  document.getElementById('gm-st2d').classList.toggle('active', which === '2d');
+  document.getElementById('gm-st3d').classList.toggle('active', which === '3d');
+  document.getElementById('gm-view2d').setAttribute('aria-pressed', which === '2d' ? 'true' : 'false');
+  document.getElementById('gm-view3d').setAttribute('aria-pressed', which === '3d' ? 'true' : 'false');
+  if (which === '3d' && gmState.view3d) {
+    requestAnimationFrame(function () { try { gmState.view3d.resize(); } catch (e) {} });
+  }
+}
+function gmSelectView(which) {
+  gmState.viewPref = which;
+  if (which === '3d') {
+    if (gmState.view3d && gmState.view3d.ready) { gmShowView('3d'); return; }
+    gmShowView('2d');
+    gmEnsureThree().then(function (ok) {
+      if (ok && gmState.viewPref === '3d' && gmTryInit3d()) gmShowView('3d');
+      else if (gmState.viewPref === '3d') gmNotice('Tampilan 3D tidak bisa dimuat di perangkat ini (pustaka 3D butuh internet). Versi 2D tetap bisa dimainkan penuh — aturan dan skornya sama.');
+    });
+    return;
+  }
+  gmShowView('2d');
+}
+function gmLoop(now) {
+  requestAnimationFrame(gmLoop);
+  if (typeof TAB_AKTIF === 'undefined' || TAB_AKTIF !== 'game') { gmState.last = now; return; }
+  var g = gmState.game;
+  if (!g) return;
+  var dt = Math.min(0.05, Math.max(0, (now - gmState.last) / 1000));
+  gmState.last = now;
+  try {
+    g.step(dt);
+    if (gmState.activeView === '2d' && gmState.view2d) gmState.view2d.frame();
+    else if (gmState.activeView === '3d' && gmState.view3d) gmState.view3d.frame();
+  } catch (e) {
+    gmNotice('Gambar game bermasalah: ' + (e && e.message || e));
+  }
+}
+function gmInit() {
+  var game = new Game({
+    onChange: function () { gmRefresh(); },
+    onImpact: function (s) { clickSound(s); },
+    onRoundEnd: function (g) { chime(g.lastResult && g.lastResult.winner === 'P'); }
+  });
+  gmState.game = game;
+  gmState.view2d = new View2D(document.getElementById('gm-cv2d'));
+  gmState.view3d = new View3D(document.getElementById('gm-cv3d'));
+  gmState.view2d.attach(game);
+  gmState.view3d.attach(game);
+  gmState.view2d.mode = 'point';
+  gmState.view3d.mode = 'point';
+  document.querySelectorAll('.gm-station').forEach(function (root) {
+    var el = gmPanelEls(root);
+    gmState.panels.push(el);
+    el.modeBtns.forEach(function (b) {
+      b.addEventListener('click', function () { ensureAudio(); gmSetMode(b.getAttribute('data-gm-mode')); });
+    });
+    el.ovBtn.addEventListener('click', function () {
+      ensureAudio();
+      if (game.phase === 'matchover') game.resetMatch();
+      else game.nextRound();
+    });
+    el.resetBtn.addEventListener('click', function () { ensureAudio(); game.resetMatch(); });
+    el.throwBtn.addEventListener('click', function () { ensureAudio(); gmThrowFromSliders(el.suffix); });
+  });
+  gmBindSliders('2d');
+  gmBindSliders('3d');
+  document.getElementById('gm-view2d').addEventListener('click', function () { ensureAudio(); gmSelectView('2d'); });
+  document.getElementById('gm-view3d').addEventListener('click', function () { ensureAudio(); gmSelectView('3d'); });
+  window.addEventListener('resize', function () { if (gmState.view3d) gmState.view3d.resize(); });
+  gmState.last = performance.now();
+  requestAnimationFrame(gmLoop);
+  gmRefresh();
+  gmSelectView('3d');
+}
+/* Dipanggil dari switchTab saat tab Game dibuka (inisialisasi malas). */
+function bukaTabGame() {
+  if (!gmState.inited) {
+    gmState.inited = true;
+    try { gmInit(); } catch (e) { gmNotice('Game tidak bisa dimulai: ' + (e && e.message || e)); return; }
+  }
+  if (gmState.view3d && gmState.activeView === '3d') {
+    requestAnimationFrame(function () { try { gmState.view3d.resize(); } catch (e) {} });
+  }
+}
+window.bukaTabGame = bukaTabGame;
+})();
+/* ===== AKHIR BLOK GAME PETANQUE ===== */
 </script>
 </body>
 </html>
