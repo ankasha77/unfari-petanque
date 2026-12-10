@@ -194,7 +194,7 @@ button:hover{filter:brightness(.97)}
 .quick .btn{margin-top:0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:var(--r-pill);font-weight:700;font-size:14px;z-index:50;box-shadow:var(--shadow)}
 /* ===== AWAL GAME PETANQUE (tab Game) ===== */
-.gm-switcher{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 var(--sp4)}
+.gm-switcher{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 var(--sp4)}
 .gm-switcher button{border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:var(--r-card);padding:10px 12px;cursor:pointer;text-align:left;font:inherit;min-height:56px}
 .gm-switcher button .t{display:block;font-weight:800;font-size:15px;color:var(--ink)}
 .gm-switcher button .s{display:block;font-size:12px;margin-top:1px}
@@ -278,6 +278,21 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
 .kt-controls .btn[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
 .kt-log{font-size:12px;color:var(--muted);margin:10px auto 0;line-height:1.5;max-width:460px}
 .kt-hint{font-size:13px;color:var(--muted);margin:10px auto 0;max-width:460px;line-height:1.5}
+.kk-scorebar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.kk-score-card{flex:1 1 100px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:10px 12px;text-align:center}
+.kk-score-card span{display:block;font-size:12px;color:var(--muted)}
+.kk-score-card b{font-size:20px;font-variant-numeric:tabular-nums}
+.kk-court{position:relative;max-width:460px;margin:0 auto;background:#d9c9a8;border:1px solid var(--border);border-radius:16px;overflow:hidden}
+canvas.kk-canvas{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1/1}
+.kk-overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,18,12,.55);padding:18px;z-index:5}
+.kk-overlay.show{display:flex}
+.kk-overlay-box{background:var(--surface);color:var(--ink);border-radius:var(--r-card);padding:20px;max-width:340px;width:100%;text-align:center}
+.kk-overlay-box h3{font-size:18px;margin:0 0 6px}
+.kk-overlay-box p{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.5}
+.kk-controls{display:flex;flex-wrap:wrap;gap:8px;max-width:460px;margin:12px auto 0}
+.kk-controls .btn{flex:1 1 100px;min-height:48px}
+.kk-hint{font-size:13px;color:var(--muted);margin:10px auto 0;max-width:460px;line-height:1.5}
+@media(max-width:520px){.gm-switcher{gap:6px}.gm-switcher button{padding:8px 6px;min-height:64px}.gm-switcher button .t{font-size:13px}.gm-switcher button .s{font-size:11px;line-height:1.3}}
 /* ===== AKHIR GAME PETANQUE ===== */
 </style>
 </head>
@@ -468,6 +483,10 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
         <span class="t">Ke Tengah</span>
         <span class="s">Papan 11×11, rebutan mahkota, lawan 3 komputer</span>
       </button>
+      <button type="button" id="gm-pilih-kokonet" aria-pressed="false">
+        <span class="t">Kokonet Kabur</span>
+        <span class="s">Jadi kokonetnya, hindari boule, geser jari</span>
+      </button>
     </div>
     <div id="gm-petanque-wrap">
     <div class="card">
@@ -631,6 +650,40 @@ canvas.gm-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
       </div>
       <p class="kt-log" id="kt-log"></p>
       <p class="kt-hint">Cara pasang tembok: tembok muncul di bawah kotak yang diketuk (mendatar) atau di kanan kotak yang diketuk (tegak), sepanjang 2 kotak. Jarak ke mahkota tiap pemain tampil di atas papan.</p>
+    </div>
+    <div id="gm-kokonet-wrap" class="hidden">
+      <div class="card">
+        <h2>Kokonet Kabur</h2>
+        <p>Main tanpa login. Kamu jadi kokonetnya — bola kecil di tengah lapangan — dan boule dilempar ke arahmu. Hindari boule itu sampai waktunya habis di tiap lemparan, makin lama lemparannya makin cepat.</p>
+        <ol>
+          <li><b>Geser jari:</b> geser jari di mana saja di lapangan, kokonet bergerak mengikuti arah geseranmu. Lepas jari untuk berhenti. Jarimu tidak perlu menempel di kokonet, jadi kokonetnya tetap kelihatan.</li>
+          <li><b>Dash:</b> tekan tombol Dash untuk melesat sebentar. Ada jeda singkat sebelum bisa dash lagi.</li>
+          <li><b>Lingkaran merah</b> menandai tempat boule akan jatuh. Tiap boule yang berhasil dihindari dapat 10 poin. Kena boule kehilangan 1 dari 3 nyawa.</li>
+        </ol>
+      </div>
+      <div class="kk-scorebar" aria-label="Skor Kokonet Kabur">
+        <div class="kk-score-card"><span>SKOR</span><b id="kk-score">0</b></div>
+        <div class="kk-score-card"><span>NYAWA</span><b id="kk-lives">♥ ♥ ♥</b></div>
+        <div class="kk-score-card"><span>LEVEL</span><b id="kk-level">1</b></div>
+        <div class="kk-score-card"><span>TERBAIK</span><b id="kk-best">0</b></div>
+      </div>
+      <div class="kk-court">
+        <canvas class="kk-canvas" id="kk-cv" width="600" height="600" aria-label="Lapangan Kokonet Kabur"></canvas>
+        <div class="kk-overlay show" id="kk-overlay">
+          <div class="kk-overlay-box">
+            <h3 id="kk-ov-title">Kokonet Kabur!</h3>
+            <p id="kk-ov-text">Geser jari di lapangan untuk menghindar dari boule. Lingkaran merah = tempat boule akan jatuh.</p>
+            <button type="button" class="btn" id="kk-ov-btn">Mulai</button>
+          </div>
+        </div>
+      </div>
+      <div class="kk-controls">
+        <button type="button" class="btn" id="kk-btn-start">Mulai</button>
+        <button type="button" class="btn" id="kk-btn-dash">Dash</button>
+        <button type="button" class="btn" id="kk-btn-pause">Jeda</button>
+        <button type="button" class="btn" id="kk-btn-reset">Ulangi</button>
+      </div>
+      <p class="kk-hint">Di laptop juga bisa: pakai <b>WASD</b> atau tombol panah untuk bergerak, <b>Shift</b> untuk dash, <b>Spasi</b> untuk mulai, <b>P</b> untuk jeda. Skor terbaik tersimpan di perangkat ini saja.</p>
     </div>
   </section>
 </main>
@@ -2960,6 +3013,401 @@ const BlocadeCore={N,CR,CC,DIRS,inB,wallKey,parseWall,wallSet,isBlocked,bfs,bfsD
   }
   document.getElementById('gm-pilih-petanque').addEventListener('click',function(){ ktPilih('petanque'); });
   document.getElementById('gm-pilih-tengah').addEventListener('click',function(){ ktPilih('tengah'); });
+})();
+
+/* ===== AWAL KOKONET KABUR — di dalam tab Game, kontrol geser jari ===== */
+(function(){
+  'use strict';
+  var W = 600, H = 600;
+  var FIELD = { x: 24, y: 24, w: W - 48, h: H - 48 };
+  var canvas = document.getElementById('kk-cv');
+  var wrap = document.getElementById('gm-kokonet-wrap');
+  var overlay = document.getElementById('kk-overlay');
+  var ovTitle = document.getElementById('kk-ov-title');
+  var ovText = document.getElementById('kk-ov-text');
+  var ovBtn = document.getElementById('kk-ov-btn');
+  var scoreEl = document.getElementById('kk-score');
+  var livesEl = document.getElementById('kk-lives');
+  var levelEl = document.getElementById('kk-level');
+  var bestEl = document.getElementById('kk-best');
+  if (!canvas || !wrap) return;
+  var ctx = canvas.getContext('2d');
+  var best = 0;
+  try { best = parseInt(localStorage.getItem('kokonet-best') || '0', 10) || 0; } catch (e) { best = 0; }
+
+  var speckles = [];
+  var seed = 42;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  for (var si = 0; si < 180; si++) {
+    speckles.push({ x: FIELD.x + rnd() * FIELD.w, y: FIELD.y + rnd() * FIELD.h, r: 1 + rnd() * 2.2, a: 0.12 + rnd() * 0.22 });
+  }
+
+  var state = 'menu';
+  var player = null, boules = [], spawnTimer = 0.6, dodged = 0, level = 1, levelFlash = 0, dashTrail = [];
+  var rafId = null, last = 0, inited = false;
+  var keys = {};
+  var drag = { active: false, id: null, lastX: 0, lastY: 0 };
+  var lastTap = 0;
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function dist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+  function isSelected() {
+    if (wrap.classList.contains('hidden')) return false;
+    var tab = document.getElementById('tab-game');
+    if (tab && tab.classList.contains('hidden')) return false;
+    return true;
+  }
+  function updateHud() {
+    var score = dodged * 10;
+    scoreEl.textContent = score;
+    levelEl.textContent = level;
+    var hearts = '';
+    for (var i = 0; i < 3; i++) hearts += (player && i < player.lives ? '♥ ' : '♡ ');
+    livesEl.textContent = hearts.trim();
+    bestEl.textContent = Math.max(best, score);
+  }
+  function resetGame() {
+    player = { x: W / 2, y: H / 2, r: 16, vx: 0, vy: 0, lives: 3, invuln: 0, dashTime: 0, dashCd: 0 };
+    boules = []; spawnTimer = 0.6; dodged = 0; level = 1; levelFlash = 0; dashTrail = [];
+    updateHud();
+  }
+  function showOverlay(title, text, btn) {
+    ovTitle.textContent = title; ovText.textContent = text; ovBtn.textContent = btn;
+    overlay.classList.add('show');
+  }
+  function hideOverlay() { overlay.classList.remove('show'); }
+  function drawOnce() { draw(); }
+  function startLoop() {
+    if (rafId) return;
+    last = performance.now();
+    rafId = requestAnimationFrame(kkLoop);
+  }
+  function stopLoop() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+  function kkLoop(now) {
+    if (!isSelected() || document.hidden) {
+      rafId = null;
+      if (document.hidden && state === 'playing') pauseGame();
+      return;
+    }
+    if (state !== 'playing') { rafId = null; draw(); return; }
+    rafId = requestAnimationFrame(kkLoop);
+    var dt = Math.min(0.033, Math.max(0, (now - last) / 1000));
+    last = now;
+    update(dt);
+    draw();
+  }
+  function startGame() {
+    resetGame();
+    state = 'playing';
+    hideOverlay();
+    document.getElementById('kk-btn-pause').textContent = 'Jeda';
+    startLoop();
+  }
+  function pauseGame() {
+    if (state !== 'playing') return;
+    state = 'paused';
+    stopLoop();
+    showOverlay('Jeda', 'Geser jari lagi setelah lanjut, atau tekan tombol Lanjut.', 'Lanjut');
+    document.getElementById('kk-btn-pause').textContent = 'Lanjut';
+    draw();
+  }
+  function resumeGame() {
+    if (state !== 'paused') return;
+    state = 'playing';
+    hideOverlay();
+    document.getElementById('kk-btn-pause').textContent = 'Jeda';
+    startLoop();
+  }
+  function gameOver() {
+    state = 'gameover';
+    var score = dodged * 10;
+    if (score > best) { best = score; try { localStorage.setItem('kokonet-best', String(best)); } catch (e) {} }
+    updateHud();
+    showOverlay('Kena Boule!', 'Skor kamu: ' + score + ' · Level: ' + level + ' · Boule yang dihindari: ' + dodged + '. Skor terbaik: ' + best + '.', 'Main lagi');
+    draw();
+  }
+  function spawnBoule() {
+    var side = Math.floor(Math.random() * 4);
+    var sx, sy;
+    if (side === 0) { sx = FIELD.x + 20 + Math.random() * (FIELD.w - 40); sy = FIELD.y + 8; }
+    else if (side === 1) { sx = FIELD.x + 20 + Math.random() * (FIELD.w - 40); sy = FIELD.y + FIELD.h - 8; }
+    else if (side === 2) { sx = FIELD.x + 8; sy = FIELD.y + 20 + Math.random() * (FIELD.h - 40); }
+    else { sx = FIELD.x + FIELD.w - 8; sy = FIELD.y + 20 + Math.random() * (FIELD.h - 40); }
+    var lead = 0.35;
+    var tx = player.x + player.vx * lead + (Math.random() * 80 - 40);
+    var ty = player.y + player.vy * lead + (Math.random() * 80 - 40);
+    tx = clamp(tx, FIELD.x + 36, FIELD.x + FIELD.w - 36);
+    ty = clamp(ty, FIELD.y + 36, FIELD.y + FIELD.h - 36);
+    boules.push({ state: 'warning', warn: 0.78, fly: 0, sx: sx, sy: sy, tx: tx, ty: ty, x: sx, y: sy, r: 22, vx: 0, vy: 0, roll: 0, rest: 0, scored: false });
+  }
+  function startFlying(b) {
+    b.state = 'flying'; b.fly = 0;
+    var dx = b.tx - b.sx, dy = b.ty - b.sy;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var speed = 150 + level * 14;
+    b.vx = (dx / len) * speed; b.vy = (dy / len) * speed;
+  }
+  function hitPlayer() {
+    if (player.invuln > 0) return;
+    player.lives -= 1; player.invuln = 1.6;
+    updateHud();
+    if (player.lives <= 0) gameOver();
+  }
+  function checkLevel() {
+    var nl = Math.floor(dodged / 5) + 1;
+    if (nl !== level) { level = nl; levelFlash = 1.4; updateHud(); }
+  }
+  function doDash() {
+    if (!player || state !== 'playing') return;
+    if (player.dashCd > 0) return;
+    player.dashTime = 0.18; player.dashCd = 1.5;
+  }
+  function update(dt) {
+    if (levelFlash > 0) levelFlash -= dt;
+    var mx = 0, my = 0;
+    if (keys['arrowleft'] || keys['a']) mx -= 1;
+    if (keys['arrowright'] || keys['d']) mx += 1;
+    if (keys['arrowup'] || keys['w']) my -= 1;
+    if (keys['arrowdown'] || keys['s']) my += 1;
+    if (mx !== 0 || my !== 0) {
+      var l = Math.sqrt(mx * mx + my * my); mx /= l; my /= l;
+    }
+    if (player.dashCd > 0) player.dashCd -= dt;
+    if (keys['shift'] && player.dashCd <= 0 && (mx !== 0 || my !== 0)) doDash();
+    var speed = 300;
+    if (player.dashTime > 0) { speed = 640; player.dashTime -= dt; dashTrail.push({ x: player.x, y: player.y, a: 0.45 }); }
+    if (mx !== 0 || my !== 0) {
+      player.vx = mx * speed; player.vy = my * speed;
+      player.x = clamp(player.x + player.vx * dt, FIELD.x + player.r, FIELD.x + FIELD.w - player.r);
+      player.y = clamp(player.y + player.vy * dt, FIELD.y + player.r, FIELD.y + FIELD.h - player.r);
+    } else if (!drag.active) {
+      player.vx *= (1 - 6 * dt); player.vy *= (1 - 6 * dt);
+    }
+    if (player.invuln > 0) player.invuln -= dt;
+    for (var ti = dashTrail.length - 1; ti >= 0; ti--) {
+      dashTrail[ti].a -= dt * 1.4;
+      if (dashTrail[ti].a <= 0) dashTrail.splice(ti, 1);
+    }
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnBoule();
+      var interval = Math.max(0.62, 1.45 - level * 0.09);
+      spawnTimer = interval * (0.85 + Math.random() * 0.3);
+    }
+    for (var i = boules.length - 1; i >= 0; i--) {
+      var b = boules[i];
+      if (b.state === 'warning') {
+        b.warn -= dt;
+        if (b.warn <= 0) startFlying(b);
+      } else if (b.state === 'flying') {
+        b.fly += dt / 0.42;
+        var t = Math.min(1, b.fly);
+        b.x = b.sx + (b.tx - b.sx) * t;
+        b.y = b.sy + (b.ty - b.sy) * t;
+        if (b.fly >= 1) {
+          b.state = 'rolling'; b.roll = 1.05; b.x = b.tx; b.y = b.ty;
+          if (!b.scored) { b.scored = true; dodged += 1; updateHud(); checkLevel(); }
+        }
+      } else if (b.state === 'rolling') {
+        b.roll -= dt;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        b.vx *= (1 - 2.2 * dt); b.vy *= (1 - 2.2 * dt);
+        b.x = clamp(b.x, FIELD.x + b.r, FIELD.x + FIELD.w - b.r);
+        b.y = clamp(b.y, FIELD.y + b.r, FIELD.y + FIELD.h - b.r);
+        if (b.roll <= 0) { b.state = 'resting'; b.rest = 2.0; }
+      } else if (b.state === 'resting') {
+        b.rest -= dt;
+        if (b.rest <= 0) boules.splice(i, 1);
+      }
+      var canHit = (b.state === 'rolling' || b.state === 'resting' || (b.state === 'flying' && b.fly >= 0.85));
+      if (canHit && player.invuln <= 0 && dist(player, b) < player.r + b.r - 3) hitPlayer();
+      if (state !== 'playing') return;
+    }
+  }
+  function drawField() {
+    ctx.fillStyle = '#d9c9a8'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#cbb489'; ctx.fillRect(FIELD.x, FIELD.y, FIELD.w, FIELD.h);
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    for (var i = 0; i < speckles.length; i++) {
+      var s = speckles[i];
+      ctx.globalAlpha = s.a;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 4;
+    ctx.strokeRect(FIELD.x, FIELD.y, FIELD.w, FIELD.h);
+    ctx.strokeStyle = 'rgba(146,64,14,0.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, 60, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(W / 2, FIELD.y); ctx.lineTo(W / 2, FIELD.y + FIELD.h); ctx.stroke();
+  }
+  function drawThrower(x, y, tx, ty) {
+    ctx.fillStyle = '#374151';
+    ctx.beginPath(); ctx.arc(x, y - 10, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(x - 8, y - 2, 16, 20);
+    ctx.strokeStyle = '#374151'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(tx, ty); ctx.stroke();
+  }
+  function drawBoule(b) {
+    if (b.state === 'warning') {
+      var pulse = 1 + Math.sin(Date.now() / 90) * 0.12;
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(b.tx, b.ty, 38 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(220,38,38,0.18)';
+      ctx.beginPath(); ctx.arc(b.tx, b.ty, 38 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#dc2626'; ctx.font = 'bold 24px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('!', b.tx, b.ty - 2);
+      drawThrower(b.sx, b.sy, b.tx, b.ty);
+      return;
+    }
+    var gx = b.state === 'flying' ? b.tx : b.x;
+    var gy = b.state === 'flying' ? b.ty : b.y;
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(gx, gy + 13, 24, 9, 0, 0, Math.PI * 2); ctx.fill();
+    var drawX = b.x, drawY = b.y;
+    if (b.state === 'flying') {
+      var h = Math.sin(Math.min(1, b.fly) * Math.PI) * 90;
+      drawY = b.y - h;
+      drawThrower(b.sx, b.sy, b.tx, b.ty);
+    }
+    ctx.fillStyle = '#4b5563';
+    ctx.beginPath(); ctx.arc(drawX, drawY, b.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9ca3af';
+    ctx.beginPath(); ctx.arc(drawX - 7, drawY - 8, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(drawX, drawY, b.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(drawX, drawY, 12, 0.4, 2.4); ctx.stroke();
+  }
+  function drawPlayer() {
+    if (!player) return;
+    for (var i = 0; i < dashTrail.length; i++) {
+      ctx.fillStyle = 'rgba(224,168,60,' + dashTrail[i].a + ')';
+      ctx.beginPath(); ctx.arc(dashTrail[i].x, dashTrail[i].y, player.r, 0, Math.PI * 2); ctx.fill();
+    }
+    var blink = player.invuln > 0 && Math.floor(Date.now() / 110) % 2 === 0;
+    ctx.globalAlpha = blink ? 0.45 : 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.22)';
+    ctx.beginPath(); ctx.ellipse(player.x, player.y + 12, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e0a83c';
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#7c4a03'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(124,74,3,0.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(player.x, player.y, 7, 0.3, 2.6); ctx.stroke();
+    ctx.fillStyle = '#fff7db';
+    ctx.beginPath(); ctx.arc(player.x - 5, player.y - 5, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  function draw() {
+    drawField();
+    for (var i = 0; i < boules.length; i++) drawBoule(boules[i]);
+    if (player && (state === 'playing' || state === 'paused')) drawPlayer();
+    if (levelFlash > 0 && state === 'playing') {
+      ctx.fillStyle = '#92400e'; ctx.font = 'bold 26px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Level ' + level + ' — makin cepat!', W / 2, 56);
+    }
+  }
+  function canvasPos(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  }
+  function onPointerDown(e) {
+    if (state !== 'playing' || !player) return;
+    e.preventDefault();
+    var now = Date.now();
+    if (now - lastTap < 300) doDash();
+    lastTap = now;
+    var p = canvasPos(e);
+    drag.active = true; drag.id = e.pointerId; drag.lastX = p.x; drag.lastY = p.y;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function onPointerMove(e) {
+    if (!drag.active || e.pointerId !== drag.id || state !== 'playing' || !player) return;
+    e.preventDefault();
+    var p = canvasPos(e);
+    var dx = p.x - drag.lastX, dy = p.y - drag.lastY;
+    drag.lastX = p.x; drag.lastY = p.y;
+    var mult = player.dashTime > 0 ? 1.9 : 1.15;
+    player.vx = dx * 60; player.vy = dy * 60;
+    player.x = clamp(player.x + dx * mult, FIELD.x + player.r, FIELD.x + FIELD.w - player.r);
+    player.y = clamp(player.y + dy * mult, FIELD.y + player.r, FIELD.y + FIELD.h - player.r);
+    if (player.dashTime > 0) dashTrail.push({ x: player.x, y: player.y, a: 0.45 });
+  }
+  function onPointerUp(e) {
+    if (drag.id === e.pointerId) { drag.active = false; drag.id = null; }
+  }
+  function kkInit() {
+    if (inited) return;
+    inited = true;
+    resetGame();
+    state = 'menu';
+    updateHud();
+    showOverlay('Kokonet Kabur!', 'Geser jari di lapangan untuk menghindar dari boule. Lingkaran merah = tempat boule akan jatuh.', 'Mulai');
+    draw();
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    ovBtn.addEventListener('click', function () {
+      if (state === 'paused') resumeGame();
+      else startGame();
+    });
+    document.getElementById('kk-btn-start').addEventListener('click', function () { startGame(); });
+    document.getElementById('kk-btn-reset').addEventListener('click', function () { startGame(); });
+    document.getElementById('kk-btn-pause').addEventListener('click', function () {
+      if (state === 'playing') pauseGame();
+      else if (state === 'paused') resumeGame();
+    });
+    var dashBtn = document.getElementById('kk-btn-dash');
+    dashBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); doDash(); });
+    dashBtn.addEventListener('click', function (e) { e.preventDefault(); doDash(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { stopLoop(); if (state === 'playing') pauseGame(); }
+    });
+    window.addEventListener('keydown', function (e) {
+      if (!isSelected()) return;
+      var k = e.key.toLowerCase();
+      keys[k] = true;
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].indexOf(k) >= 0) e.preventDefault();
+      if (k === ' ' || k === 'enter') { if (state === 'menu' || state === 'gameover') startGame(); }
+      if (k === 'p') { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); }
+    });
+    window.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener('blur', function () { keys = {}; drag.active = false; });
+  }
+  function kkSelect(which) {
+    var pet = document.getElementById('gm-petanque-wrap');
+    var tengah = document.getElementById('gm-tengah-wrap');
+    var bPet = document.getElementById('gm-pilih-petanque');
+    var bTengah = document.getElementById('gm-pilih-tengah');
+    var bKk = document.getElementById('gm-pilih-kokonet');
+    if (!pet || !tengah || !wrap) return;
+    pet.classList.toggle('hidden', which !== 'petanque');
+    tengah.classList.toggle('hidden', which !== 'tengah');
+    wrap.classList.toggle('hidden', which !== 'kokonet');
+    if (bPet) bPet.setAttribute('aria-pressed', which === 'petanque' ? 'true' : 'false');
+    if (bTengah) bTengah.setAttribute('aria-pressed', which === 'tengah' ? 'true' : 'false');
+    if (bKk) bKk.setAttribute('aria-pressed', which === 'kokonet' ? 'true' : 'false');
+    if (which === 'kokonet') {
+      kkInit();
+      if (state === 'playing') startLoop();
+      else draw();
+    } else {
+      stopLoop();
+      if (state === 'playing') pauseGame();
+      else if (inited) draw();
+    }
+  }
+  var bPet2 = document.getElementById('gm-pilih-petanque');
+  var bTengah2 = document.getElementById('gm-pilih-tengah');
+  var bKk2 = document.getElementById('gm-pilih-kokonet');
+  if (bPet2) bPet2.addEventListener('click', function () { kkSelect('petanque'); });
+  if (bTengah2) bTengah2.addEventListener('click', function () { kkSelect('tengah'); });
+  if (bKk2) bKk2.addEventListener('click', function () { kkSelect('kokonet'); });
 })();
 
 })();
