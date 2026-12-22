@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#14532d">
 <meta name="description" content="Lingkaran Petanque UNFARI: info pertandingan, jadwal latihan, anggota, pengurus, dan kas.">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="galeri/pertandingan-2.jpg" fetchpriority="high">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 /* UNFARI Petanque — rombak total 2026-12-22 (sampel lokal)
@@ -404,6 +405,83 @@ canvas.kk-canvas{display:block;width:100%;touch-action:none;user-select:none;-we
 .app-foot{margin-top:28px;padding:20px 4px 0;border-top:1px solid var(--border);color:var(--muted);font-size:13px;line-height:1.65}
 .app-foot p{margin:0}
 
+
+/* ===== v3: menarik, rapih, smooth (2026-12-22) ===== */
+:root{--ease:cubic-bezier(.22,1,.36,1);--dur:.22s}
+body{text-rendering:optimizeLegibility}
+section{animation:masuk var(--dur) var(--ease) both}
+@keyframes masuk{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#tab-beranda>*{animation:masuk var(--dur) var(--ease) both}
+#tab-beranda>*:nth-child(2){animation-delay:40ms}
+#tab-beranda>*:nth-child(3){animation-delay:80ms}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn,.chip,.cta-jadwal,.cta-masuk,.theme-btn{transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .18s var(--ease),box-shadow .18s var(--ease)}
+.btn:active,.chip:active,.cta-jadwal:active,.cta-masuk:active{transform:scale(.97)}
+.chip:active{transform:scale(.96)}
+@media(hover:hover){
+  .card,.event,.row-item,.stat-strip{transition:transform .2s var(--ease),border-color .2s var(--ease),box-shadow .2s var(--ease)}
+  .event:hover,.row-item:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .galeri-tombol:hover .galeri-foto{transform:scale(1.03)}
+}
+.galeri-foto{transition:transform .3s var(--ease)}
+.event{content-visibility:visible;contain-intrinsic-size:none}
+.hitung-mundur{min-height:64px;display:flex;align-items:center;contain:layout style}
+img{height:auto}
+#qrisBox img{width:min(300px,100%);aspect-ratio:1/1;object-fit:contain}
+.profil-foto-kecil,.profil-awal{aspect-ratio:54/70}
+.hero-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(92deg,rgba(9,43,22,.94) 0%,rgba(9,43,22,.86) 46%,rgba(9,43,22,.38) 78%,rgba(9,43,22,.18) 100%),linear-gradient(0deg,rgba(9,43,22,.55),transparent 55%)}
+.hero-art{display:none}
+.hero-isi{z-index:1}
+.hero{min-height:340px;display:flex;align-items:center}
+.eyebrow{backdrop-filter:none;background:rgba(9,43,22,.55)}
+/* statistik: satu strip, bukan tiga kotak generik */
+.stat-strip{gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);box-shadow:var(--shadow-sm);overflow:hidden}
+.stat-kartu{border:0;border-radius:0;box-shadow:none;background:transparent;padding:20px 24px}
+.stat-kartu+.stat-kartu{border-left:1px solid var(--border)}
+.stat-kartu span::before{display:none}
+.stat-kartu span{margin-top:4px}
+.stat-kartu:first-child b{color:var(--primary-ink)}
+/* titik kokonet dikurangi: judul kartu tanpa titik, garis aksen tipis */
+.card>h2:first-child::before{display:none}
+.card>h2:first-child{padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.kabar-dot{width:8px;height:8px;box-shadow:none;margin-top:8px}
+/* ritme spacing seragam */
+.card{margin-bottom:16px}
+.event{margin:12px 0}
+.beranda-grid{gap:16px}
+.hero{margin-bottom:16px}
+.stat-strip{margin-bottom:16px}
+@media(max-width:900px){
+  .shell{padding:12px 16px 112px}
+  .topbar{border-bottom:1px solid var(--border);background:var(--bg);padding:8px 0 12px;margin:0 0 16px}
+  .hero{min-height:420px;padding:28px 24px 24px;align-items:flex-end}
+  .hero-foto{object-position:68% 30%}
+  .hero::after{background:linear-gradient(0deg,rgba(9,43,22,.96) 0%,rgba(9,43,22,.88) 48%,rgba(9,43,22,.28) 82%,rgba(9,43,22,.12) 100%)}
+  .hero h1{font-size:42px}
+  .hero .tagline{font-size:16px;margin-top:12px}
+  .hero .status-resmi{font-size:13.5px}
+  .eyebrow{margin-bottom:16px}
+  .hero-cta{margin-top:20px}
+  .stat-kartu{padding:16px 14px}
+  .card{padding:20px}
+  .bottom-nav{display:flex;gap:4px;padding:8px;left:12px;right:12px;border-radius:24px}
+  .bottom-nav button{flex:1 1 0;min-height:52px;justify-content:center;gap:2px;padding:6px 2px;border-radius:16px;transition:flex-grow .24s var(--ease),background-color .2s var(--ease),color .2s var(--ease),transform .18s var(--ease)}
+  .bottom-nav button svg{width:22px;height:22px;transition:transform .2s var(--ease)}
+  .bottom-nav button span{font-size:11px;line-height:1;max-width:0;opacity:0;overflow:hidden;transition:max-width .24s var(--ease),opacity .18s var(--ease)}
+  .bottom-nav button.on{flex-grow:1.9}
+  .bottom-nav button.on span{max-width:76px;opacity:1}
+  .bottom-nav button.on svg{transform:translateY(-1px)}
+  .bottom-nav button:active{transform:scale(.96)}
+  .event{padding:16px;gap:14px}
+  .row-item{padding:16px}
+  .gm-switcher button{min-height:60px}
+}
+@media(prefers-reduced-motion:reduce){
+  section,#tab-beranda>*{animation:none}
+  .bottom-nav button,.bottom-nav button span,.bottom-nav button svg{transition:none}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
@@ -449,6 +527,7 @@ Instagram: <a href="https://instagram.com/unfari_petanque" target="_blank" rel="
   </div>
   <section id="tab-beranda">
     <div class="hero">
+      <img class="hero-foto" src="galeri/pertandingan-2.jpg" alt="" fetchpriority="high" decoding="async">
       <svg class="hero-art" viewBox="0 0 430 360" aria-hidden="true" focusable="false">
 <defs>
 <radialGradient id="bouleGrad" cx="35%" cy="28%" r="80%">
@@ -1120,7 +1199,7 @@ document.getElementById("jadwalEksternal").addEventListener("input",ev=>{if(ev.t
 document.getElementById("jadwalEksternal").addEventListener("change",ev=>{if(ev.target.name&&ev.target.name.startsWith("moda-")) calcBiaya(ev.target.name.replace("moda-","")); if(ev.target.classList.contains("biaya-input")){const panel=ev.target.closest(".biaya"); if(panel) calcBiaya(panel.id.replace("biaya-",""));}});
 document.getElementById("daftarAnggota").addEventListener("click",ev=>{const b=ev.target.closest("[data-profil-btn]"); if(!b) return; const d=document.getElementById("profil-"+b.dataset.profilBtn); if(!d) return; const tutup=d.classList.toggle("hidden"); b.setAttribute("aria-expanded",String(!tutup)); b.textContent=tutup?"Lihat profil":"Tutup profil";});
 let TAB_AKTIF="beranda";
-function switchTab(tab,dorong){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab)); document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!=="tab-"+tab)); if(tab==="jadwal"){const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni();} if(dorong!==false&&tab!==TAB_AKTIF){try{history.pushState({tab:tab},"");}catch(e){}} TAB_AKTIF=tab; if(dorong!==false) window.scrollTo({top:0}); if(tab==="game"&&typeof bukaTabGame==="function") bukaTabGame();}
+function switchTab(tab,dorong){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab)); document.querySelectorAll("main section").forEach(s=>s.classList.toggle("hidden",s.id!=="tab-"+tab)); if(tab==="jadwal"){const dt=document.getElementById("dadakanTanggal"); if(dt&&!dt.dataset.diubah) dt.value=tanggalHariIni();} if(dorong!==false&&tab!==TAB_AKTIF){try{history.pushState({tab:tab},"");}catch(e){}} TAB_AKTIF=tab; if(dorong!==false) window.scrollTo({top:0,behavior:"instant"}); if(tab==="game"&&typeof bukaTabGame==="function") bukaTabGame();}
 try{history.replaceState({tab:TAB_AKTIF},"");}catch(e){}
 window.addEventListener("popstate",ev=>{const st=(ev&&ev.state)||{}; const w=document.getElementById("lihatFoto"); if(w&&!w.classList.contains("hidden")){tutupFotoLangsung(); return;} if(st.tab&&st.tab!==TAB_AKTIF) switchTab(st.tab,false);});
 document.addEventListener("click",ev=>{const masuk=ev.target.closest("[data-aksi='masuk']"); if(masuk){const b=document.getElementById("masukBtn"); if(b) b.click(); return;} const b=ev.target.closest("button[data-tab]"); if(!b) return; switchTab(b.dataset.tab)});
