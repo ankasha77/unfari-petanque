@@ -2174,7 +2174,7 @@ render(true);
           map: courtPBR.map, normalMap: courtPBR.normalMap,
           normalScale: new THREE.Vector2(0.65, 0.65),
           roughnessMap: courtPBR.roughnessMap, roughness: 1,
-          color: 0xe8dcc0, metalness: 0, envMapIntensity: 0.3
+          color: 0xd9c49c, metalness: 0, envMapIntensity: 0.3
         })
       );
       top.rotation.x = -Math.PI / 2; top.position.set(0, 0.032, COURT.len / 2);
@@ -2246,6 +2246,92 @@ render(true);
       mkHouse(-6.5, 21.5, 4.2, 2.8, 3.4, wallMat);
       mkHouse(5.8, 22.5, 5, 3.2, 3.8, wallMat);
       mkHouse(0.5, 25, 4.6, 3, 3.6, wallMat);
+      /* Lampu sorot arena: bohlam emissive terang (nilai HDR > 1) adalah
+         sumber utama emissive bloom, sekaligus objek yang terpantul di
+         planar reflection genangan lapangan. */
+      var poleMat = new THREE.MeshStandardMaterial({ color: 0x3c4448, roughness: 0.55, metalness: 0.75, envMapIntensity: 0.7 });
+      var bulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.55, 1.65) });
+      var glowCv = document.createElement('canvas'); glowCv.width = 128; glowCv.height = 128;
+      var glowCtx = glowCv.getContext('2d');
+      var glowGrad = glowCtx.createRadialGradient(64, 64, 2, 64, 64, 64);
+      glowGrad.addColorStop(0, 'rgba(255,226,170,0.85)');
+      glowGrad.addColorStop(0.35, 'rgba(255,205,130,0.32)');
+      glowGrad.addColorStop(1, 'rgba(255,205,130,0)');
+      glowCtx.fillStyle = glowGrad; glowCtx.fillRect(0, 0, 128, 128);
+      var glowTex = new THREE.CanvasTexture(glowCv);
+      /* Volumetric light: kerucut cahaya aditif dari tiap lampu sorot ke
+         lapangan. Shader memudarkan tepi siluet dan ujung bawah kerucut,
+         plus debu halus bergerak, supaya terasa seperti berkas cahaya di
+         udara pagi dan bukan segitiga transparan. */
+      var volumetricMat = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending, toneMapped: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uColor: { value: new THREE.Color(1.35, 1.02, 0.62) },
+          uStrength: { value: 0.34 }
+        },
+        vertexShader: [
+          'varying vec2 vUv;',
+          'varying vec3 vNormal;',
+          'varying vec3 vWorld;',
+          'void main() {',
+          '  vUv = uv;',
+          '  vNormal = normalize(mat3(modelMatrix) * normal);',
+          '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+          '  vWorld = wp.xyz;',
+          '  gl_Position = projectionMatrix * viewMatrix * wp;',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform float uTime;',
+          'uniform vec3 uColor;',
+          'uniform float uStrength;',
+          'varying vec2 vUv;',
+          'varying vec3 vNormal;',
+          'varying vec3 vWorld;',
+          'void main() {',
+          '  vec3 viewDir = normalize(cameraPosition - vWorld);',
+          '  float edge = pow(abs(dot(normalize(vNormal), viewDir)), 1.35);',
+          '  float along = pow(vUv.y, 1.7);',
+          '  float dust = 0.88 + 0.12 * sin(vUv.x * 44.0 + uTime * 0.7 + sin(vUv.y * 18.0 - uTime * 0.45) * 2.0);',
+          '  float alpha = edge * along * dust * uStrength;',
+          '  gl_FragColor = vec4(uColor, alpha);',
+          '}'
+        ].join('\n')
+      });
+      this.volumetricMat = volumetricMat;
+      [[-3.95, 0.4], [3.95, 0.4], [-3.95, 14.6], [3.95, 14.6]].forEach(function (lp) {
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 3.3, 8), poleMat);
+        pole.position.set(lp[0], 1.59, lp[1]); pole.castShadow = true;
+        scene.add(pole);
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.2, 0.14), poleMat);
+        head.position.set(lp[0], 3.32, lp[1]);
+        head.lookAt(0, 0.2, COURT.len / 2);
+        scene.add(head);
+        [-0.15, 0.15].forEach(function (off) {
+          var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), bulbMat);
+          bulb.position.set(lp[0] + off, 3.3, lp[1] + (lp[1] < COURT.len / 2 ? 0.09 : -0.09));
+          scene.add(bulb);
+        });
+        var glow = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, transparent: true, opacity: 0.5,
+          depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        glow.position.set(lp[0], 3.3, lp[1]);
+        glow.scale.set(1.5, 1.5, 1);
+        scene.add(glow);
+        var lampPos = new THREE.Vector3(lp[0], 3.3, lp[1]);
+        var beamTarget = new THREE.Vector3(lp[0] > 0 ? -0.8 : 0.8, 0, lp[1] < COURT.len / 2 ? 3.4 : 11.6);
+        var beamDir = lampPos.clone().sub(beamTarget);
+        var beamLen = beamDir.length() * 1.08;
+        var beam = new THREE.Mesh(new THREE.ConeGeometry(1.55, beamLen, 28, 1, true), volumetricMat);
+        beam.position.copy(lampPos).add(beamTarget).multiplyScalar(0.5);
+        beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beamDir.normalize());
+        beam.renderOrder = 6;
+        beam.frustumCulled = false;
+        scene.add(beam);
+      });
       /* Procedural instancing: ribuan dekorasi berulang di sekeliling
          lapangan digenerate dengan seed tetap, lalu digambar GPU dalam
          beberapa InstancedMesh saja. Area main sengaja dikosongkan agar
@@ -2285,7 +2371,7 @@ render(true);
         return (procRand() < 0.5 ? -1 : 1) * (min + Math.pow(procRand(), power || 1.5) * spread);
       };
       // rumpun rumput di luar balok lapangan
-      var grassItems = [], grassColors = [0x4e7d3a, 0x63934a, 0x557f3c, 0x6f9a4e, 0x476f34];
+      var grassItems = [], grassColors = [0x3f6d31, 0x4e7d3a, 0x466f34, 0x598544, 0x375e2b];
       var grassCount = Math.round(1700 * density);
       for (var gi = 0; gi < grassCount; gi++) {
         var gs = 0.75 + procRand() * 0.7;
@@ -2299,7 +2385,7 @@ render(true);
       grassGeo.translate(0, 0.17, 0);
       addInstanced(grassGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true, envMapIntensity: 0.2 }), grassItems, false);
       // kerikil kecil membentuk pinggiran arena, bukan di area lemparan
-      var pebbleItems = [], pebbleColors = [0xb7a17c, 0x9c8a6d, 0xc8b58d, 0x8d7c62, 0xa79a83];
+      var pebbleItems = [], pebbleColors = [0xa8916c, 0x8f7a5c, 0xb7a17c, 0x7d6c52, 0x9c8a6d];
       var pebbleCount = Math.round(700 * density);
       for (var pi = 0; pi < pebbleCount; pi++) {
         var px, pz;
@@ -2413,7 +2499,7 @@ render(true);
       scene.add(this.aimLine);
       this.aimRing = new THREE.Mesh(
         new THREE.RingGeometry(0.15, 0.23, 40),
-        new THREE.MeshBasicMaterial({ color: 0xd43a26, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 0.34, 0.2), transparent: true, opacity: 0.92, side: THREE.DoubleSide })
       );
       this.aimRing.rotation.x = -Math.PI / 2; this.aimRing.visible = false; this.aimRing.renderOrder = 3;
       scene.add(this.aimRing);
@@ -2427,7 +2513,7 @@ render(true);
       // bosi target, mengikuti posisi titik kena (kiri/tengah/kanan)
       this.sightDot = new THREE.Mesh(
         new THREE.SphereGeometry(0.055, 20, 14),
-        new THREE.MeshBasicMaterial({ color: 0xc23b2a })
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(2.3, 0.38, 0.22) })
       );
       this.sightDot.visible = false; this.sightDot.renderOrder = 3;
       scene.add(this.sightDot);
@@ -2461,10 +2547,182 @@ render(true);
       // bola bidik berikutnya
       this.ghost = new THREE.Mesh(
         new THREE.SphereGeometry(BOULE_R, 28, 20),
-        new THREE.MeshStandardMaterial({ color: 0xd7dee8, metalness: 0.85, roughness: 0.35, transparent: true, opacity: 0.55, envMapIntensity: 0.9 })
+        new THREE.MeshStandardMaterial({ color: 0xd7dee8, metalness: 0.35, roughness: 0.4, transparent: true, opacity: 0.82, envMapIntensity: 0.7, emissive: 0x2a1406, emissiveIntensity: 0.5 })
       );
       this.ghost.castShadow = true;
       scene.add(this.ghost);
+      /* ---------- Planar reflection: genangan tipis di lapangan ----------
+         Adegan dirender sekali lagi dari kamera cermin di bawah bidang
+         lapangan ke render target, lalu diproyeksikan kembali ke bidang
+         lapangan dengan masker genangan + fresnel, jadi pantulan langit,
+         pohon, rumah, lampu sorot, dan boule terlihat di bercak basah
+         kerikil tanpa membuat lapangan jadi cermin penuh. */
+      this.reflection = null;
+      try {
+        var reflSize = smallScreen ? 512 : 768;
+        var reflTarget = new THREE.WebGLRenderTarget(reflSize, reflSize, {
+          minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+          format: THREE.RGBAFormat, depthBuffer: true, stencilBuffer: false
+        });
+        var reflMat = new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, toneMapped: false,
+          polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+          uniforms: {
+            tReflect: { value: reflTarget.texture },
+            tMask: { value: this.puddleMaskTexture() },
+            tNormal: { value: courtPBR.normalMap },
+            textureMatrix: { value: new THREE.Matrix4() },
+            cameraPos: { value: new THREE.Vector3() }
+          },
+          vertexShader: [
+            'uniform mat4 textureMatrix;',
+            'varying vec4 vUv4;',
+            'varying vec2 vUv;',
+            'varying vec3 vWorld;',
+            'void main() {',
+            '  vUv = uv;',
+            '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+            '  vWorld = wp.xyz;',
+            '  vUv4 = textureMatrix * vec4(position, 1.0);',
+            '  gl_Position = projectionMatrix * viewMatrix * wp;',
+            '}'
+          ].join('\n'),
+          fragmentShader: [
+            'uniform sampler2D tReflect;',
+            'uniform sampler2D tMask;',
+            'uniform sampler2D tNormal;',
+            'uniform vec3 cameraPos;',
+            'varying vec4 vUv4;',
+            'varying vec2 vUv;',
+            'varying vec3 vWorld;',
+            'void main() {',
+            '  float mask = texture2D(tMask, vUv).r;',
+            '  if (mask < 0.01) discard;',
+            '  vec3 nrm = texture2D(tNormal, vUv).rgb;',
+            '  vec4 uv4 = vUv4;',
+            '  uv4.xy += (nrm.xy - 0.5) * 0.055 * uv4.w;',
+            '  vec3 refl = texture2DProj(tReflect, uv4).rgb;',
+            '  vec3 viewDir = normalize(cameraPos - vWorld);',
+            '  float fresnel = pow(1.0 - max(viewDir.y, 0.0), 1.6);',
+            '  vec2 ruv = uv4.xy / uv4.w;',
+            '  float edgeFade = smoothstep(-0.06, 0.09, ruv.x) * smoothstep(1.06, 0.91, ruv.x)',
+            '    * smoothstep(-0.06, 0.09, ruv.y) * smoothstep(1.06, 0.91, ruv.y);',
+            '  float alpha = mask * (0.10 + 0.34 * fresnel) * edgeFade;',
+            '  gl_FragColor = vec4(refl * vec3(0.96, 1.0, 1.06), alpha);',
+            '}'
+          ].join('\n')
+        });
+        var reflMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 15.6), reflMat);
+        reflMesh.rotation.x = -Math.PI / 2;
+        reflMesh.position.set(0, 0.042, COURT.len / 2);
+        reflMesh.renderOrder = 2;
+        reflMesh.frustumCulled = false;
+        scene.add(reflMesh);
+        var hideInReflection = [grass, slab, top, reflMesh, this.aimLine, this.aimRing,
+          this.stopRing, this.sightDot, this.deflectArrow, this.arcLine, this.rollLine, this.ghost]
+          .concat(this.measureLines).concat(this.measureLabels);
+        this.reflection = {
+          mesh: reflMesh, material: reflMat, target: reflTarget,
+          planeY: 0.042, hide: hideInReflection,
+          virtualCamera: new THREE.PerspectiveCamera(),
+          textureMatrix: reflMat.uniforms.textureMatrix.value
+        };
+      } catch (e) { this.reflection = null; }
+      /* ---------- Emissive bloom + color grading (post-processing) ----------
+         Adegan dirender ke target HDR, bagian terang (bohlam lampu sorot,
+         cincin bidik, highlight baja) dipisah, diburamkan, lalu ditambah
+         kembali ke gambar akhir. Threshold tinggi supaya langit dan
+         lapangan siang tidak ikut menyala. */
+      this.post = null;
+      try {
+        var rtType = renderer.capabilities.isWebGL2 ? THREE.HalfFloatType : THREE.UnsignedByteType;
+        var mkRT = function (w, h, depth) {
+          return new THREE.WebGLRenderTarget(w, h, {
+            minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+            format: THREE.RGBAFormat, type: rtType,
+            depthBuffer: !!depth, stencilBuffer: false
+          });
+        };
+        var quadVert = [
+          'varying vec2 vUv;',
+          'void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }'
+        ].join('\n');
+        var brightMat = new THREE.ShaderMaterial({
+          toneMapped: false, depthTest: false, depthWrite: false,
+          uniforms: { tScene: { value: null } },
+          vertexShader: quadVert,
+          fragmentShader: [
+            'uniform sampler2D tScene;',
+            'varying vec2 vUv;',
+            'void main() {',
+            '  vec3 col = texture2D(tScene, vUv).rgb;',
+            '  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));',
+            '  float k = smoothstep(0.82, 1.35, lum);',
+            '  gl_FragColor = vec4(col * k, 1.0);',
+            '}'
+          ].join('\n')
+        });
+        var blurMat = new THREE.ShaderMaterial({
+          toneMapped: false, depthTest: false, depthWrite: false,
+          uniforms: { tSrc: { value: null }, dir: { value: new THREE.Vector2(1, 0) }, texel: { value: new THREE.Vector2(1 / 256, 1 / 256) } },
+          vertexShader: quadVert,
+          fragmentShader: [
+            'uniform sampler2D tSrc;',
+            'uniform vec2 dir;',
+            'uniform vec2 texel;',
+            'varying vec2 vUv;',
+            'void main() {',
+            '  vec2 o = dir * texel;',
+            '  vec3 col = texture2D(tSrc, vUv).rgb * 0.227;',
+            '  col += texture2D(tSrc, vUv + o * 1.38).rgb * 0.316;',
+            '  col += texture2D(tSrc, vUv - o * 1.38).rgb * 0.316;',
+            '  col += texture2D(tSrc, vUv + o * 3.23).rgb * 0.070;',
+            '  col += texture2D(tSrc, vUv - o * 3.23).rgb * 0.070;',
+            '  gl_FragColor = vec4(col, 1.0);',
+            '}'
+          ].join('\n')
+        });
+        var compositeMat = new THREE.ShaderMaterial({
+          depthTest: false, depthWrite: false,
+          uniforms: { tScene: { value: null }, tBloom: { value: null }, strength: { value: 0.55 } },
+          vertexShader: quadVert,
+          fragmentShader: [
+            'uniform sampler2D tScene;',
+            'uniform sampler2D tBloom;',
+            'uniform float strength;',
+            'varying vec2 vUv;',
+            'void main() {',
+            '  vec3 col = texture2D(tScene, vUv).rgb;',
+            '  col += texture2D(tBloom, vUv).rgb * strength;',
+            '  gl_FragColor = vec4(col, 1.0);',
+            '  #include <tonemapping_fragment>',
+            '  #include <encodings_fragment>',
+            '  vec3 graded = gl_FragColor.rgb;',
+            '  float lum = dot(graded, vec3(0.2126, 0.7152, 0.0722));',
+            '  graded = mix(vec3(lum), graded, 1.13);',
+            '  graded = (graded - 0.5) * 1.06 + 0.5;',
+            '  graded *= vec3(1.035, 1.0, 0.955);',
+            '  float shadowK = pow(1.0 - clamp(lum, 0.0, 1.0), 2.0);',
+            '  graded += vec3(-0.012, 0.014, 0.030) * shadowK;',
+            '  float highlightK = pow(clamp(lum, 0.0, 1.0), 2.0);',
+            '  graded += vec3(0.028, 0.012, -0.018) * highlightK;',
+            '  float vignette = smoothstep(0.92, 0.42, distance(vUv, vec2(0.5, 0.46)));',
+            '  graded *= mix(0.86, 1.0, vignette);',
+            '  gl_FragColor = vec4(clamp(graded, 0.0, 1.0), 1.0);',
+            '}'
+          ].join('\n')
+        });
+        var postScene = new THREE.Scene();
+        var postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        var postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), brightMat);
+        postQuad.frustumCulled = false;
+        postScene.add(postQuad);
+        this.post = {
+          sceneRT: mkRT(2, 2, true), bloomA: mkRT(2, 2, false), bloomB: mkRT(2, 2, false),
+          scene: postScene, camera: postCamera, quad: postQuad,
+          brightMat: brightMat, blurMat: blurMat, compositeMat: compositeMat
+        };
+      } catch (e) { this.post = null; }
       this.raycaster = new THREE.Raycaster();
       this.groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       this.ready = true;
@@ -2752,13 +3010,138 @@ render(true);
       mesh.userData.prev = null;
       return mesh;
     };
+    View3D.prototype.puddleMaskTexture = function () {
+      var rand = this.pbrRand(7707);
+      var W = 256, H = 896;
+      var m = this.pbrCanvas(W, H, '#000000');
+      for (var i = 0; i < 46; i++) {
+        var x = 24 + rand() * (W - 48), y = rand() * H;
+        var rx = 18 + rand() * 52, ry = 34 + rand() * 120;
+        var g = m.c.createRadialGradient(x, y, 2, x, y, Math.max(rx, ry));
+        var a = 0.35 + rand() * 0.55;
+        g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+        g.addColorStop(0.62, 'rgba(255,255,255,' + (a * 0.55) + ')');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        m.c.save();
+        m.c.translate(x, y); m.c.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); m.c.translate(-x, -y);
+        m.c.fillStyle = g;
+        m.c.beginPath(); m.c.arc(x, y, Math.max(rx, ry), 0, 7); m.c.fill();
+        m.c.restore();
+      }
+      var tex = this.pbrTexture(m.cv, false);
+      return tex;
+    };
+    View3D.prototype.renderReflection = function () {
+      var refl = this.reflection;
+      if (!refl) return;
+      var THREE = window.THREE;
+      var camera = this.camera, vc = refl.virtualCamera;
+      var planeY = refl.planeY;
+      // kamera cermin: posisi dan arah pandang dipantulkan terhadap bidang lapangan
+      vc.position.set(camera.position.x, 2 * planeY - camera.position.y, camera.position.z);
+      var target = new THREE.Vector3(0, 2 * planeY - 0.3, 7.0);
+      var up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+      up.y = -up.y;
+      vc.up.copy(up);
+      vc.lookAt(target);
+      vc.fov = camera.fov; vc.aspect = camera.aspect;
+      vc.near = camera.near; vc.far = camera.far;
+      vc.updateProjectionMatrix();
+      vc.updateMatrixWorld();
+      // matriks proyeksi pantulan: dunia -> clip space kamera cermin -> UV
+      var bias = new THREE.Matrix4().set(
+        0.5, 0, 0, 0.5,
+        0, 0.5, 0, 0.5,
+        0, 0, 0.5, 0.5,
+        0, 0, 0, 1
+      );
+      refl.textureMatrix.copy(bias)
+        .multiply(vc.projectionMatrix)
+        .multiply(vc.matrixWorldInverse)
+        .multiply(refl.mesh.matrixWorld);
+      refl.material.uniforms.cameraPos.value.copy(camera.position);
+      var hidden = [];
+      refl.hide.forEach(function (o) { if (o && o.visible) { o.visible = false; hidden.push(o); } });
+      try {
+        this.renderer.setRenderTarget(refl.target);
+        this.renderer.render(this.scene, vc);
+      } finally {
+        this.renderer.setRenderTarget(null);
+        hidden.forEach(function (o) { o.visible = true; });
+      }
+    };
+    View3D.prototype.renderFrame = function () {
+      var renderer = this.renderer;
+      if (this.volumetricMat) this.volumetricMat.uniforms.uTime.value = performance.now() / 1000;
+      if (this.reflection) {
+        try { this.renderReflection(); }
+        catch (e) { this.reflection = null; }
+      }
+      if (!this.post) { renderer.render(this.scene, this.camera); return; }
+      var post = this.post;
+      try {
+        renderer.setRenderTarget(post.sceneRT);
+        renderer.render(this.scene, this.camera);
+        // pisahkan bagian terang (emissive) untuk bloom
+        post.quad.material = post.brightMat;
+        post.brightMat.uniforms.tScene.value = post.sceneRT.texture;
+        renderer.setRenderTarget(post.bloomA);
+        renderer.render(post.scene, post.camera);
+        // blur bolak-balik setengah resolusi
+        var src = post.bloomA, dst = post.bloomB;
+        for (var i = 0; i < 3; i++) {
+          post.quad.material = post.blurMat;
+          post.blurMat.uniforms.tSrc.value = src.texture;
+          post.blurMat.uniforms.dir.value.set(1, 0);
+          renderer.setRenderTarget(dst);
+          renderer.render(post.scene, post.camera);
+          var tmp = src; src = dst; dst = tmp;
+          post.blurMat.uniforms.tSrc.value = src.texture;
+          post.blurMat.uniforms.dir.value.set(0, 1);
+          renderer.setRenderTarget(dst);
+          renderer.render(post.scene, post.camera);
+          tmp = src; src = dst; dst = tmp;
+        }
+        // gabungkan + color grading ke layar
+        post.quad.material = post.compositeMat;
+        post.compositeMat.uniforms.tScene.value = post.sceneRT.texture;
+        post.compositeMat.uniforms.tBloom.value = src.texture;
+        renderer.setRenderTarget(null);
+        renderer.render(post.scene, post.camera);
+      } catch (e) {
+        this.post = null;
+        renderer.setRenderTarget(null);
+        renderer.render(this.scene, this.camera);
+      }
+    };
     View3D.prototype.resize = function () {
       if (!this.ready) return;
       var rect = this.canvas.getBoundingClientRect();
       if (rect.width < 10) return;
+      var w = Math.round(rect.width), h = Math.round(rect.height);
+      if (this._lastW === w && this._lastH === h) return;
+      this._lastW = w; this._lastH = h;
       this.renderer.setSize(rect.width, rect.height, false);
       this.camera.aspect = rect.width / rect.height;
       this.camera.updateProjectionMatrix();
+      if (this.post) {
+        var pr = this.renderer.getPixelRatio();
+        var dw = Math.max(2, Math.round(rect.width * pr));
+        var dh = Math.max(2, Math.round(rect.height * pr));
+        this.post.sceneRT.setSize(dw, dh);
+        var bw = Math.max(2, Math.round(dw / 2)), bh = Math.max(2, Math.round(dh / 2));
+        this.post.bloomA.setSize(bw, bh);
+        this.post.bloomB.setSize(bw, bh);
+        this.post.blurMat.uniforms.texel.value.set(1 / bw, 1 / bh);
+      }
+      /* setSize mengosongkan canvas jadi hitam; wajib gambar ulang frame
+         berikutnya, kalau tidak lapangan tampil hitam sampai disentuh. */
+      try {
+        if (typeof gmState !== 'undefined') {
+          gmState.dirty = true;
+          if (typeof gmStartLoop === 'function') gmStartLoop();
+        }
+      } catch (e) {}
     };
     View3D.prototype.toPlane = function (e) {
       var rect = this.canvas.getBoundingClientRect();
@@ -2861,7 +3244,7 @@ render(true);
         if (!this.meshes.jack) {
           this.meshes.jack = new THREE.Mesh(
             new THREE.SphereGeometry(JACK_R, 28, 20),
-            new THREE.MeshStandardMaterial({ color: 0xe07b24, roughness: 0.55, metalness: 0, envMapIntensity: 0.55 })
+            new THREE.MeshStandardMaterial({ color: 0xe07b24, roughness: 0.55, metalness: 0, envMapIntensity: 0.55, emissive: 0x903c08, emissiveIntensity: 0.38 })
           );
           this.meshes.jack.castShadow = true;
           this.meshes.jack.userData.prev = null;
@@ -2878,7 +3261,7 @@ render(true);
       if (showGhost) {
         var isJack = g.phase === 'jack';
         this.ghost.scale.setScalar(isJack ? JACK_R / BOULE_R : 1);
-        this.ghost.material.color.set(isJack ? 0xe07b24 : (g.turn === 'P' ? 0xbcd2f5 : 0xf0b8ae));
+        this.ghost.material.color.set(isJack ? 0xf06414 : (g.turn === 'P' ? 0x7ea8f8 : 0xf0957f));
         this.ghost.position.set(COURT.launchX, (isJack ? JACK_R : BOULE_R) + 0.03, COURT.launchY);
       }
       // bidikan
@@ -3001,7 +3384,7 @@ render(true);
         } else this.chip.classList.remove('show');
       }
       this.drawMinimap();
-      this.renderer.render(this.scene, this.camera);
+      this.renderFrame();
     };
     /* Peta lapangan kecil: posisi semua bosi dari atas. */
     View3D.prototype.drawMinimap = function () {
