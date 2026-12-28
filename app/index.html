@@ -2174,7 +2174,7 @@ render(true);
           map: courtPBR.map, normalMap: courtPBR.normalMap,
           normalScale: new THREE.Vector2(0.65, 0.65),
           roughnessMap: courtPBR.roughnessMap, roughness: 1,
-          color: 0xc9a877, metalness: 0, envMapIntensity: 0.3
+          color: 0xc2b096, metalness: 0, envMapIntensity: 0.3
         })
       );
       top.rotation.x = -Math.PI / 2; top.position.set(0, 0.032, COURT.len / 2);
@@ -2233,8 +2233,8 @@ render(true);
         scene.add(crown2);
       }
       // rumah-rumah di latar ujung lapangan
-      var wallMat = new THREE.MeshStandardMaterial({ color: 0xc4ad8a, roughness: 0.95, envMapIntensity: 0.25 });
-      var roofMat = new THREE.MeshStandardMaterial({ color: 0x8f4630, roughness: 0.9, envMapIntensity: 0.25 });
+      var wallMat = new THREE.MeshStandardMaterial({ color: 0xb59a76, roughness: 0.95, envMapIntensity: 0.25 });
+      var roofMat = new THREE.MeshStandardMaterial({ color: 0x7e3f2a, roughness: 0.9, envMapIntensity: 0.25 });
       var mkHouse = function (x, z, w, hgt, d, wm) {
         var house = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, d), wm);
         house.position.set(x, hgt / 2, z); house.castShadow = true;
@@ -2250,7 +2250,7 @@ render(true);
          sumber utama emissive bloom, sekaligus objek yang terpantul di
          planar reflection genangan lapangan. */
       var poleMat = new THREE.MeshStandardMaterial({ color: 0x3c4448, roughness: 0.55, metalness: 0.75, envMapIntensity: 0.7 });
-      var bulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.55, 1.65) });
+      var bulbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 3.3, 2.1) });
       var glowCv = document.createElement('canvas'); glowCv.width = 128; glowCv.height = 128;
       var glowCtx = glowCv.getContext('2d');
       var glowGrad = glowCtx.createRadialGradient(64, 64, 2, 64, 64, 64);
@@ -2269,7 +2269,7 @@ render(true);
         uniforms: {
           uTime: { value: 0 },
           uColor: { value: new THREE.Color(1.15, 0.92, 0.6) },
-          uStrength: { value: 0.15 }
+          uStrength: { value: 0.22 }
         },
         vertexShader: [
           'varying vec2 vUv;',
@@ -2315,17 +2315,17 @@ render(true);
           scene.add(bulb);
         });
         var glow = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: glowTex, transparent: true, opacity: 0.5,
+          map: glowTex, transparent: true, opacity: 0.65,
           depthWrite: false, blending: THREE.AdditiveBlending
         }));
         glow.position.set(lp[0], 3.3, lp[1]);
-        glow.scale.set(1.5, 1.5, 1);
+        glow.scale.set(1.7, 1.7, 1);
         scene.add(glow);
         var lampPos = new THREE.Vector3(lp[0], 3.3, lp[1]);
-        var beamTarget = new THREE.Vector3(lp[0] > 0 ? -0.8 : 0.8, 0, lp[1] < COURT.len / 2 ? 3.4 : 11.6);
+        var beamTarget = new THREE.Vector3(lp[0] > 0 ? -0.3 : 0.3, 0, lp[1] < COURT.len / 2 ? 3.6 : 11.4);
         var beamDir = lampPos.clone().sub(beamTarget);
         var beamLen = beamDir.length() * 1.08;
-        var beam = new THREE.Mesh(new THREE.ConeGeometry(1.55, beamLen, 28, 1, true), volumetricMat);
+        var beam = new THREE.Mesh(new THREE.ConeGeometry(1.35, beamLen, 28, 1, true), volumetricMat);
         beam.position.copy(lampPos).add(beamTarget).multiplyScalar(0.5);
         beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beamDir.normalize());
         beam.renderOrder = 6;
@@ -2371,7 +2371,7 @@ render(true);
         return (procRand() < 0.5 ? -1 : 1) * (min + Math.pow(procRand(), power || 1.5) * spread);
       };
       // rumpun rumput di luar balok lapangan
-      var grassItems = [], grassColors = [0x3f6d31, 0x4e7d3a, 0x466f34, 0x598544, 0x375e2b];
+      var grassItems = [], grassColors = [0xb9cba6, 0xd6e2c4, 0xa8bf96, 0xc8d8b4, 0x9db38f];
       var grassCount = Math.round(1700 * density);
       for (var gi = 0; gi < grassCount; gi++) {
         var gs = 0.75 + procRand() * 0.7;
@@ -2383,7 +2383,7 @@ render(true);
       }
       var grassGeo = new THREE.ConeGeometry(0.11, 0.34, 6);
       grassGeo.translate(0, 0.17, 0);
-      addInstanced(grassGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true, envMapIntensity: 0.2 }), grassItems, false);
+      addInstanced(grassGeo, new THREE.MeshStandardMaterial({ color: 0x466f34, roughness: 1, flatShading: true, envMapIntensity: 0.05 }), grassItems, false);
       // kerikil kecil membentuk pinggiran arena, bukan di area lemparan
       var pebbleItems = [], pebbleColors = [0xa8916c, 0x8f7a5c, 0xb7a17c, 0x7d6c52, 0x9c8a6d];
       var pebbleCount = Math.round(700 * density);
@@ -2547,7 +2547,7 @@ render(true);
       // bola bidik berikutnya
       this.ghost = new THREE.Mesh(
         new THREE.SphereGeometry(BOULE_R, 28, 20),
-        new THREE.MeshStandardMaterial({ color: 0xd7dee8, metalness: 0.35, roughness: 0.4, transparent: true, opacity: 0.9, envMapIntensity: 0.55 })
+        new THREE.MeshStandardMaterial({ color: 0xd7dee8, metalness: 0.1, roughness: 0.45, transparent: true, opacity: 0.92, envMapIntensity: 0.35 })
       );
       this.ghost.castShadow = true;
       scene.add(this.ghost);
@@ -2607,7 +2607,7 @@ render(true);
             '  vec2 ruv = uv4.xy / uv4.w;',
             '  float edgeFade = smoothstep(-0.06, 0.09, ruv.x) * smoothstep(1.06, 0.91, ruv.x)',
             '    * smoothstep(-0.06, 0.09, ruv.y) * smoothstep(1.06, 0.91, ruv.y);',
-            '  float alpha = mask * (0.05 + 0.22 * fresnel) * edgeFade;',
+            '  float alpha = mask * (0.07 + 0.3 * fresnel) * edgeFade;',
             '  gl_FragColor = vec4(refl * vec3(0.96, 1.0, 1.06), alpha);',
             '}'
           ].join('\n')
@@ -2684,7 +2684,7 @@ render(true);
         });
         var compositeMat = new THREE.ShaderMaterial({
           depthTest: false, depthWrite: false,
-          uniforms: { tScene: { value: null }, tBloom: { value: null }, strength: { value: 0.38 } },
+          uniforms: { tScene: { value: null }, tBloom: { value: null }, strength: { value: 0.5 } },
           vertexShader: quadVert,
           fragmentShader: [
             'uniform sampler2D tScene;',
@@ -2890,7 +2890,7 @@ render(true);
     View3D.prototype.courtPBR = function () {
       var rand = this.pbrRand(7404);
       var W = 450, H = 1560, NW = 225, NH = 780;
-      var dif = this.pbrCanvas(W, H, '#cfa96e');
+      var dif = this.pbrCanvas(W, H, '#c9b183');
       var nor = this.pbrCanvas(NW, NH, '#8080ff');
       var rgh = this.pbrCanvas(NW, NH, '#e9e9e9');
       var i, x, y;
@@ -3020,7 +3020,7 @@ render(true);
         var g = m.c.createRadialGradient(x, y, 2, x, y, Math.max(rx, ry));
         var a = 0.35 + rand() * 0.55;
         g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
-        g.addColorStop(0.62, 'rgba(255,255,255,' + (a * 0.55) + ')');
+        g.addColorStop(0.72, 'rgba(255,255,255,' + (a * 0.82) + ')');
         g.addColorStop(1, 'rgba(255,255,255,0)');
         m.c.save();
         m.c.translate(x, y); m.c.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); m.c.translate(-x, -y);
@@ -3244,7 +3244,7 @@ render(true);
         if (!this.meshes.jack) {
           this.meshes.jack = new THREE.Mesh(
             new THREE.SphereGeometry(JACK_R, 28, 20),
-            new THREE.MeshStandardMaterial({ color: 0xe07b24, roughness: 0.55, metalness: 0, envMapIntensity: 0.55, emissive: 0x903c08, emissiveIntensity: 0.38 })
+            new THREE.MeshStandardMaterial({ color: 0xd96a16, roughness: 0.55, metalness: 0, envMapIntensity: 0.45, emissive: 0xa84808, emissiveIntensity: 0.72 })
           );
           this.meshes.jack.castShadow = true;
           this.meshes.jack.userData.prev = null;
@@ -3261,7 +3261,7 @@ render(true);
       if (showGhost) {
         var isJack = g.phase === 'jack';
         this.ghost.scale.setScalar(isJack ? JACK_R / BOULE_R : 1);
-        this.ghost.material.color.set(isJack ? 0xe85d10 : (g.turn === 'P' ? 0x3565c9 : 0xc23b2a));
+        this.ghost.material.color.set(isJack ? 0xe85d10 : (g.turn === 'P' ? 0x1d4fa3 : 0xa82c1e));
         this.ghost.position.set(COURT.launchX, (isJack ? JACK_R : BOULE_R) + 0.03, COURT.launchY);
       }
       // bidikan
