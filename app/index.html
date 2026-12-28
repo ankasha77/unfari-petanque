@@ -2242,6 +2242,18 @@ render(true);
         var roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, hgt * 0.55, 4), roofMat);
         roof.position.set(x, hgt + hgt * 0.27, z); roof.rotation.y = Math.PI / 4; roof.castShadow = true;
         scene.add(roof);
+        var winMat = new THREE.MeshStandardMaterial({ color: 0x33424e, roughness: 0.35, metalness: 0.2, envMapIntensity: 0.5 });
+        var doorMat = new THREE.MeshStandardMaterial({ color: 0x5d4030, roughness: 0.9, envMapIntensity: 0.1 });
+        [-w * 0.28, w * 0.28].forEach(function (off) {
+          var win = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.18, hgt * 0.3), winMat);
+          win.position.set(x + off, hgt * 0.62, z - d / 2 - 0.012);
+          win.rotation.y = Math.PI;
+          scene.add(win);
+        });
+        var door = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.16, hgt * 0.52), doorMat);
+        door.position.set(x, hgt * 0.26, z - d / 2 - 0.012);
+        door.rotation.y = Math.PI;
+        scene.add(door);
       };
       mkHouse(-6.5, 21.5, 4.2, 2.8, 3.4, wallMat);
       mkHouse(5.8, 22.5, 5, 3.2, 3.8, wallMat);
@@ -2269,7 +2281,7 @@ render(true);
         uniforms: {
           uTime: { value: 0 },
           uColor: { value: new THREE.Color(1.15, 0.92, 0.6) },
-          uStrength: { value: 0.26 }
+          uStrength: { value: 0.2 }
         },
         vertexShader: [
           'varying vec2 vUv;',
@@ -2293,7 +2305,7 @@ render(true);
           'void main() {',
           '  vec3 viewDir = normalize(cameraPosition - vWorld);',
           '  float edge = pow(abs(dot(normalize(vNormal), viewDir)), 1.35);',
-          '  float along = pow(vUv.y, 1.7);',
+          '  float along = 0.28 + 0.72 * pow(vUv.y, 1.4);',
           '  float dust = 0.88 + 0.12 * sin(vUv.x * 44.0 + uTime * 0.7 + sin(vUv.y * 18.0 - uTime * 0.45) * 2.0);',
           '  float alpha = edge * along * dust * uStrength;',
           '  gl_FragColor = vec4(uColor, alpha);',
@@ -2607,7 +2619,7 @@ render(true);
             '  vec2 ruv = uv4.xy / uv4.w;',
             '  float edgeFade = smoothstep(-0.06, 0.09, ruv.x) * smoothstep(1.06, 0.91, ruv.x)',
             '    * smoothstep(-0.06, 0.09, ruv.y) * smoothstep(1.06, 0.91, ruv.y);',
-            '  float alpha = mask * (0.05 + 0.2 * fresnel) * edgeFade;',
+            '  float alpha = mask * (0.045 + 0.16 * fresnel) * edgeFade;',
             '  refl = mix(vec3(dot(refl, vec3(0.2126, 0.7152, 0.0722))), refl, 0.62);',
             '  gl_FragColor = vec4(refl * vec3(0.96, 1.0, 1.06), alpha);',
             '}'
@@ -3019,7 +3031,7 @@ render(true);
         var x = 24 + rand() * (W - 48), y = rand() * H;
         var rx = 18 + rand() * 52, ry = 34 + rand() * 120;
         var g = m.c.createRadialGradient(x, y, 2, x, y, Math.max(rx, ry));
-        var a = 0.35 + rand() * 0.55;
+        var a = (0.35 + rand() * 0.55) * (y > H * 0.66 ? 0.42 : 1);
         g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
         g.addColorStop(0.72, 'rgba(255,255,255,' + (a * 0.82) + ')');
         g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -3245,9 +3257,10 @@ render(true);
         if (!this.meshes.jack) {
           this.meshes.jack = new THREE.Mesh(
             new THREE.SphereGeometry(JACK_R, 28, 20),
-            new THREE.MeshStandardMaterial({ color: 0xc7500a, roughness: 0.55, metalness: 0, envMapIntensity: 0.35, emissive: 0x8a3406, emissiveIntensity: 0.9 })
+            new THREE.MeshStandardMaterial({ color: 0xc7500a, roughness: 0.55, metalness: 0, envMapIntensity: 0.35, emissive: 0x8a3406, emissiveIntensity: 1.15 })
           );
           this.meshes.jack.castShadow = true;
+          this.meshes.jack.scale.setScalar(1.28);
           this.meshes.jack.userData.prev = null;
           this.scene.add(this.meshes.jack);
         }
