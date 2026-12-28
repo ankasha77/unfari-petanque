@@ -2210,7 +2210,7 @@ render(true);
         roughnessMap: woodPBR.roughnessMap, roughness: 1,
         color: 0x9a7a5c, metalness: 0, envMapIntensity: 0.22
       });
-      var leafMats = [0x466f34, 0x527f3c, 0x375e2b].map(function (c) {
+      var leafMats = [0x527a42, 0x5d8748, 0x466b38].map(function (c) {
         return new THREE.MeshStandardMaterial({
           map: foliagePBR.map, normalMap: foliagePBR.normalMap,
           normalScale: new THREE.Vector2(0.55, 0.55),
@@ -2281,7 +2281,7 @@ render(true);
         uniforms: {
           uTime: { value: 0 },
           uColor: { value: new THREE.Color(1.15, 0.92, 0.6) },
-          uStrength: { value: 0.2 }
+          uStrength: { value: 0.24 }
         },
         vertexShader: [
           'varying vec2 vUv;',
@@ -2305,7 +2305,7 @@ render(true);
           'void main() {',
           '  vec3 viewDir = normalize(cameraPosition - vWorld);',
           '  float edge = pow(abs(dot(normalize(vNormal), viewDir)), 1.35);',
-          '  float along = 0.28 + 0.72 * pow(vUv.y, 1.4);',
+          '  float along = 0.45 + 0.55 * pow(vUv.y, 1.4);',
           '  float dust = 0.88 + 0.12 * sin(vUv.x * 44.0 + uTime * 0.7 + sin(vUv.y * 18.0 - uTime * 0.45) * 2.0);',
           '  float alpha = edge * along * dust * uStrength;',
           '  gl_FragColor = vec4(uColor, alpha);',
@@ -2389,11 +2389,12 @@ render(true);
         var gs = 0.75 + procRand() * 0.7;
         grassItems.push({
           x: sideX(2.9, 11, 1.55), y: -0.06, z: -3.4 + procRand() * 29.5,
-          ry: procRand() * Math.PI * 2, sx: gs, sy: 0.65 + procRand() * 0.65, sz: gs,
+          rx: (procRand() - 0.5) * 0.35, rz: (procRand() - 0.5) * 0.35,
+          ry: procRand() * Math.PI * 2, sx: gs, sy: 0.45 + procRand() * 0.75, sz: gs,
           color: grassColors[Math.floor(procRand() * grassColors.length)]
         });
       }
-      var grassGeo = new THREE.ConeGeometry(0.11, 0.34, 6);
+      var grassGeo = new THREE.ConeGeometry(0.13, 0.3, 6);
       grassGeo.translate(0, 0.17, 0);
       addInstanced(grassGeo, new THREE.MeshStandardMaterial({ color: 0x2e5527, roughness: 1, flatShading: true, envMapIntensity: 0 }), grassItems, false);
       // kerikil kecil membentuk pinggiran arena, bukan di area lemparan
@@ -2478,7 +2479,7 @@ render(true);
       }
       addInstanced(new THREE.BoxGeometry(0.09, 0.65, 0.09), woodDark, fenceItems, true);
       // pohon latar tambahan: batang dan tajuk masing-masing satu instanced mesh
-      var trunkItems = [], crownItems = [], crownColors = [0x466f34, 0x527f3c, 0x375e2b, 0x598544];
+      var trunkItems = [], crownItems = [], crownColors = [0x527a42, 0x5d8748, 0x466b38, 0x648c4e];
       for (var tri = 0; tri < 46; tri++) {
         var tx, tz;
         if (tri < 30) { tx = sideX(8.2, 8.5, 1.15); tz = 10 + procRand() * 19; }
@@ -2620,7 +2621,7 @@ render(true);
             '  float edgeFade = smoothstep(-0.06, 0.09, ruv.x) * smoothstep(1.06, 0.91, ruv.x)',
             '    * smoothstep(-0.06, 0.09, ruv.y) * smoothstep(1.06, 0.91, ruv.y);',
             '  float alpha = mask * (0.045 + 0.16 * fresnel) * edgeFade;',
-            '  refl = mix(vec3(dot(refl, vec3(0.2126, 0.7152, 0.0722))), refl, 0.62);',
+            '  refl = mix(vec3(dot(refl, vec3(0.2126, 0.7152, 0.0722))), refl, 0.45);',
             '  gl_FragColor = vec4(refl * vec3(0.96, 1.0, 1.06), alpha);',
             '}'
           ].join('\n')
@@ -2805,7 +2806,7 @@ render(true);
     };
     View3D.prototype.grassPBR = function () {
       var rand = this.pbrRand(7101), S = 512;
-      var dif = this.pbrCanvas(S, S, '#4f7c39');
+      var dif = this.pbrCanvas(S, S, '#4c743c');
       var nor = this.pbrCanvas(S, S, '#8080ff');
       var rgh = this.pbrCanvas(S, S, '#ededed');
       var i, x, y;
@@ -3031,7 +3032,7 @@ render(true);
         var x = 24 + rand() * (W - 48), y = rand() * H;
         var rx = 18 + rand() * 52, ry = 34 + rand() * 120;
         var g = m.c.createRadialGradient(x, y, 2, x, y, Math.max(rx, ry));
-        var a = (0.35 + rand() * 0.55) * (y > H * 0.66 ? 0.42 : 1);
+        var a = (0.35 + rand() * 0.55) * (y > H * 0.66 ? 0.2 : 1);
         g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
         g.addColorStop(0.72, 'rgba(255,255,255,' + (a * 0.82) + ')');
         g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -3257,7 +3258,7 @@ render(true);
         if (!this.meshes.jack) {
           this.meshes.jack = new THREE.Mesh(
             new THREE.SphereGeometry(JACK_R, 28, 20),
-            new THREE.MeshStandardMaterial({ color: 0xc7500a, roughness: 0.55, metalness: 0, envMapIntensity: 0.35, emissive: 0x8a3406, emissiveIntensity: 1.15 })
+            new THREE.MeshStandardMaterial({ color: 0xb83a08, roughness: 0.55, metalness: 0, envMapIntensity: 0.3, emissive: 0x6e2404, emissiveIntensity: 1.0 })
           );
           this.meshes.jack.castShadow = true;
           this.meshes.jack.scale.setScalar(1.28);
