@@ -2233,8 +2233,8 @@ render(true);
         scene.add(crown2);
       }
       // rumah-rumah di latar ujung lapangan
-      var wallMat = new THREE.MeshStandardMaterial({ color: 0xb59a76, roughness: 0.95, envMapIntensity: 0.25 });
-      var roofMat = new THREE.MeshStandardMaterial({ color: 0x7e3f2a, roughness: 0.9, envMapIntensity: 0.25 });
+      var wallMat = new THREE.MeshStandardMaterial({ color: 0x9a7f5c, roughness: 0.95, envMapIntensity: 0.12 });
+      var roofMat = new THREE.MeshStandardMaterial({ color: 0x6e3524, roughness: 0.9, envMapIntensity: 0.12 });
       var mkHouse = function (x, z, w, hgt, d, wm) {
         var house = new THREE.Mesh(new THREE.BoxGeometry(w, hgt, d), wm);
         house.position.set(x, hgt / 2, z); house.castShadow = true;
@@ -2269,7 +2269,7 @@ render(true);
         uniforms: {
           uTime: { value: 0 },
           uColor: { value: new THREE.Color(1.15, 0.92, 0.6) },
-          uStrength: { value: 0.22 }
+          uStrength: { value: 0.26 }
         },
         vertexShader: [
           'varying vec2 vUv;',
@@ -2322,9 +2322,9 @@ render(true);
         glow.scale.set(1.7, 1.7, 1);
         scene.add(glow);
         var lampPos = new THREE.Vector3(lp[0], 3.3, lp[1]);
-        var beamTarget = new THREE.Vector3(lp[0] > 0 ? -0.3 : 0.3, 0, lp[1] < COURT.len / 2 ? 3.6 : 11.4);
+        var beamTarget = new THREE.Vector3(lp[0] > 0 ? -0.2 : 0.2, 0, lp[1] < COURT.len / 2 ? 4.2 : 10.8);
         var beamDir = lampPos.clone().sub(beamTarget);
-        var beamLen = beamDir.length() * 1.08;
+        var beamLen = beamDir.length() * 1.16;
         var beam = new THREE.Mesh(new THREE.ConeGeometry(1.35, beamLen, 28, 1, true), volumetricMat);
         beam.position.copy(lampPos).add(beamTarget).multiplyScalar(0.5);
         beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), beamDir.normalize());
@@ -2371,7 +2371,7 @@ render(true);
         return (procRand() < 0.5 ? -1 : 1) * (min + Math.pow(procRand(), power || 1.5) * spread);
       };
       // rumpun rumput di luar balok lapangan
-      var grassItems = [], grassColors = [0xb9cba6, 0xd6e2c4, 0xa8bf96, 0xc8d8b4, 0x9db38f];
+      var grassItems = [], grassColors = [0x8fae7c, 0xa9c294, 0x7f9c6c, 0x9ab586, 0x74925f];
       var grassCount = Math.round(1700 * density);
       for (var gi = 0; gi < grassCount; gi++) {
         var gs = 0.75 + procRand() * 0.7;
@@ -2383,7 +2383,7 @@ render(true);
       }
       var grassGeo = new THREE.ConeGeometry(0.11, 0.34, 6);
       grassGeo.translate(0, 0.17, 0);
-      addInstanced(grassGeo, new THREE.MeshStandardMaterial({ color: 0x466f34, roughness: 1, flatShading: true, envMapIntensity: 0.05 }), grassItems, false);
+      addInstanced(grassGeo, new THREE.MeshStandardMaterial({ color: 0x2e5527, roughness: 1, flatShading: true, envMapIntensity: 0 }), grassItems, false);
       // kerikil kecil membentuk pinggiran arena, bukan di area lemparan
       var pebbleItems = [], pebbleColors = [0xa8916c, 0x8f7a5c, 0xb7a17c, 0x7d6c52, 0x9c8a6d];
       var pebbleCount = Math.round(700 * density);
@@ -2405,7 +2405,7 @@ render(true);
       }
       addInstanced(
         new THREE.DodecahedronGeometry(0.07, 0),
-        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true, envMapIntensity: 0.2 }),
+        new THREE.MeshStandardMaterial({ color: 0x8a7558, roughness: 1, flatShading: true, envMapIntensity: 0.05 }),
         pebbleItems, false
       );
       // daun kering berserakan di rumput dekat arena
@@ -2422,7 +2422,7 @@ render(true);
       }
       addInstanced(
         new THREE.CircleGeometry(0.09, 7),
-        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, side: THREE.DoubleSide, envMapIntensity: 0.15 }),
+        new THREE.MeshStandardMaterial({ color: 0x8a6a35, roughness: 1, side: THREE.DoubleSide, envMapIntensity: 0.05 }),
         leafItems, false
       );
       // bunga kecil: batang dan kepala bunga memakai posisi prosedural yang sama
@@ -2547,7 +2547,7 @@ render(true);
       // bola bidik berikutnya
       this.ghost = new THREE.Mesh(
         new THREE.SphereGeometry(BOULE_R, 28, 20),
-        new THREE.MeshStandardMaterial({ color: 0xd7dee8, metalness: 0.1, roughness: 0.45, transparent: true, opacity: 0.92, envMapIntensity: 0.35 })
+        new THREE.MeshStandardMaterial({ color: 0xd7dee8, metalness: 0.05, roughness: 0.6, transparent: true, opacity: 0.94, envMapIntensity: 0.2 })
       );
       this.ghost.castShadow = true;
       scene.add(this.ghost);
@@ -2607,7 +2607,8 @@ render(true);
             '  vec2 ruv = uv4.xy / uv4.w;',
             '  float edgeFade = smoothstep(-0.06, 0.09, ruv.x) * smoothstep(1.06, 0.91, ruv.x)',
             '    * smoothstep(-0.06, 0.09, ruv.y) * smoothstep(1.06, 0.91, ruv.y);',
-            '  float alpha = mask * (0.07 + 0.3 * fresnel) * edgeFade;',
+            '  float alpha = mask * (0.05 + 0.2 * fresnel) * edgeFade;',
+            '  refl = mix(vec3(dot(refl, vec3(0.2126, 0.7152, 0.0722))), refl, 0.62);',
             '  gl_FragColor = vec4(refl * vec3(0.96, 1.0, 1.06), alpha);',
             '}'
           ].join('\n')
@@ -2657,7 +2658,7 @@ render(true);
             'void main() {',
             '  vec3 col = texture2D(tScene, vUv).rgb;',
             '  float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));',
-            '  float k = smoothstep(0.82, 1.35, lum);',
+            '  float k = smoothstep(0.95, 1.5, lum);',
             '  gl_FragColor = vec4(col * k, 1.0);',
             '}'
           ].join('\n')
@@ -2684,7 +2685,7 @@ render(true);
         });
         var compositeMat = new THREE.ShaderMaterial({
           depthTest: false, depthWrite: false,
-          uniforms: { tScene: { value: null }, tBloom: { value: null }, strength: { value: 0.5 } },
+          uniforms: { tScene: { value: null }, tBloom: { value: null }, strength: { value: 0.42 } },
           vertexShader: quadVert,
           fragmentShader: [
             'uniform sampler2D tScene;',
@@ -3244,7 +3245,7 @@ render(true);
         if (!this.meshes.jack) {
           this.meshes.jack = new THREE.Mesh(
             new THREE.SphereGeometry(JACK_R, 28, 20),
-            new THREE.MeshStandardMaterial({ color: 0xd96a16, roughness: 0.55, metalness: 0, envMapIntensity: 0.45, emissive: 0xa84808, emissiveIntensity: 0.72 })
+            new THREE.MeshStandardMaterial({ color: 0xc7500a, roughness: 0.55, metalness: 0, envMapIntensity: 0.35, emissive: 0x8a3406, emissiveIntensity: 0.9 })
           );
           this.meshes.jack.castShadow = true;
           this.meshes.jack.userData.prev = null;
@@ -3261,7 +3262,7 @@ render(true);
       if (showGhost) {
         var isJack = g.phase === 'jack';
         this.ghost.scale.setScalar(isJack ? JACK_R / BOULE_R : 1);
-        this.ghost.material.color.set(isJack ? 0xe85d10 : (g.turn === 'P' ? 0x1d4fa3 : 0xa82c1e));
+        this.ghost.material.color.set(isJack ? 0xe85d10 : (g.turn === 'P' ? 0x14409c : 0x8f2418));
         this.ghost.position.set(COURT.launchX, (isJack ? JACK_R : BOULE_R) + 0.03, COURT.launchY);
       }
       // bidikan
